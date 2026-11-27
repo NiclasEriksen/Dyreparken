@@ -733,6 +733,8 @@ level 34, in Grom'gol, with their own Brown Prairie Dog out and targeted.
 
 `PARTY_KILL` fires solo, once for each kill (2 in a two-mob pull); once a kill counted 0 (a DoT finishing after the
 fight?). A dead NPC still targeted at `PLAYER_REGEN_ENABLED` reads its name plainly.
+Pulls of 6 and 7 counted right (Mount Hyjal, the same evening). In Scholomance the corpse's name read secret.
+Mount Hyjal's Deadwood Den cave is a zone of its own to `GetZoneText`, not an instance.
 
 ## Sitting, crafting, scenes (read from the saved `/dp probe api` data, 2026-11-24, build 1.60.1 71037)
 
