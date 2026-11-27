@@ -23,7 +23,8 @@ Grind.CHANCE = 0.5
 -- mobs: Timbermaw Shaman, Timbermaw Ursa etc. They usually share the same first or last name, and it's that common
 -- word that should be used in the lines"). No combat log on Forever, and a unit's name can be secret in a fight:
 -- a kill is the fight's end (PLAYER_REGEN_ENABLED) with a dead NPC still targeted, read then, out of combat. A run of
--- them stays in one zone (a camp's subzones flip as you walk: the probe, 2026-11-26). Its word: the one in the most
+-- them isn't one zone's (the probe, 2026-11-27: Mount Hyjal's Deadwood Den cave reads as a zone of its own, and an
+-- hour of Deadwood there and outside was five runs): the gap ends it, and the word keeps it one kind. Its word: the one in the most
 -- kills' names, in at least COMMON of them, a first word before a last at a tie (clans come first: Deadwood,
 -- Defias, Bloodscalp), never a size, a look (SIZE, LOOK) nor an adjective's ending (ADJ). None that common: no mobs line, and the coins may speak.
 -- What it says: grind.mobs.N ({mobs}); a rep farm's line names them too, half the time (grind.repmobs.N).
@@ -49,7 +50,7 @@ local function Adjective(l)
     return false
 end
 
-local runs, said = {}, {} -- (a session's: id -> { from, last, n, key, extra, zone, words }; id -> true once decided)
+local runs, said = {}, {} -- (a session's: id -> { from, last, n, key, extra, words, pairs }; id -> true once decided)
 
 -- The word most of a run's kills share, or nil. Two words a clan's (2026-11-27, the user: "Dark Iron dwarves, where
 -- there's the combination of two names that makes up their clan"): a pair with a word after it (Dark Iron Dwarf,
@@ -111,10 +112,13 @@ function Grind:OnActivity(id, key, extra, n)
     n = n or 1
     local pace = self.KINDS[id]
     if not (pace and key) or said[id] then return end
+    -- Not in a dungeon, a raid or a battleground (the probe, 2026-11-27: a Scholomance run's Argent Dawn rep spent
+    -- the day's roll, and the evening's real farm, Barkskin Burrow in Hyjal, had none left; a dungeon has its own
+    -- lines, and its kills' names read secret). Not counted, and nothing broken: the gap still ends a run.
+    if ns.Plain(IsInInstance()) == true then return end
     local now, run = GetTime(), runs[id]
-    local zone = id == "mobs" and ns.Plain(GetZoneText()) or nil
-    if not run or run.key ~= key or now - run.last > self.GAP or run.zone ~= zone then
-        run = { from = now, n = 0, key = key, zone = zone }
+    if not run or run.key ~= key or now - run.last > self.GAP then
+        run = { from = now, n = 0, key = key }
         runs[id] = run
     end
     run.n, run.last = run.n + n, now
