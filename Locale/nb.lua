@@ -1462,6 +1462,7 @@ L["egg.nyrute.redd.2"] = "{pet} håper du ikke har tenkt å bruke den nye flight
 L["egg.nyrute.redd.3"] = "{pet} ser på den nye flyruta og håper du glemmer den."
 L["egg.nyrute.redd.4"] = "{pet} later som den ikke så at du snakket med flightmasteren."
 L["egg.nyrute.redd.5"] = "{pet} kjenner at magen vrir seg allerede. En flightpath til?"
+L["egg.nyrute.redd.6"] = "{pet} har allerede begynt å lete etter en vei dit som går langs bakken."
 L["egg.fiskedag.1"] = "{pet} har hørt om fiskekonkurransen i Stranglethorn i dag og vil være med!"
 L["egg.fiskedag.2"] = "{pet} drømmer om den største fisken i Stranglethorn. Det er konkurranse i dag!"
 L["egg.baalnaer.1"] = "{pet} kikker lengselsfullt mot leirbålet. Skal vi ikke sette oss litt?"
