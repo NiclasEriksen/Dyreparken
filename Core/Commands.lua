@@ -105,11 +105,21 @@ Add("lyd", L["cmd.help.lyd"], Sound)
 Add("prestasjoner", L["cmd.help.prestasjoner"], Achievements)
 Add("kunngjør", L["cmd.help.kunngjor"], Announce)
 Add("kunngjor", nil, Announce) -- (the same, for a keyboard without ø, 2026-11-19, the user; not in the help)
--- The settings in Blizzard's options (Settings.Canvas): they open in combat too, the canvas being ours.
-Add("innstillinger", L["cmd.help.innstillinger"], function()
+-- The settings in Blizzard's options (Settings.Canvas). Not in combat: OpenToCategory calls the protected
+-- OpenSettingsPanel (BugGrabber, 2026-11-29, the review's S2), so they open when the fight is over.
+local function OpenSettings()
     local api, cat = rawget(_G, "Settings"), ns.Settings.category
     if type(api) == "table" and api.OpenToCategory and cat then return api.OpenToCategory(cat:GetID()) end
     ns.Print(L["cmd.settings.where"])
+end
+local settingsWait = {}
+Add("innstillinger", L["cmd.help.innstillinger"], function()
+    if not ns.InCombat() then return OpenSettings() end
+    ns.Print(L["cmd.settings.combat"])
+    ns.Events:On("PLAYER_REGEN_ENABLED", settingsWait, function()
+        ns.Events:Off("PLAYER_REGEN_ENABLED", settingsWait)
+        OpenSettings()
+    end)
 end)
 Add("klapp", L["cmd.help.klapp"], function() ns.Bonds:Pat() end)
 

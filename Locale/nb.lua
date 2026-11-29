@@ -67,6 +67,7 @@ L["cmd.help.ui"] = "Alt annet finner du i samlingen (Shift+P): kortet, Parken, P
 L["cmd.help.dev"] = "Utviklerkommandoene: /dp dev"
 L["cmd.unknown"] = "Ukjent kommando «{cmd}»."
 L["cmd.settings.where"] = "Innstillingene finner du under " .. COG .. " i samlingen (Shift+P), eller under Esc > Options > AddOns."
+L["cmd.settings.combat"] = "Innstillingene åpnes når combat er over."
 
 ------------------------------------------------------------------------------
 -- Versions
