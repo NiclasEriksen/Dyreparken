@@ -461,8 +461,14 @@ end
 
 -- The line for a liked activity: one of its own (activity.<id>.flavor and its variants, ns.Lines), else
 -- the plain "koste seg med ...". {count}: how many times the pet has done it with you (its .remember lines).
+-- A close bond's own (the review of 2026-11-28 C9): activity.liked.close.N from Bond.CLOSE, .soul.N at the top, for
+-- any like, CLOSE_SHARE of the time (ns.Lines: none below that level).
+Bond.CLOSE_SHARE = 0.3
 function Bond.LikedLine(id, name, key)
     local count = key and select(4, ns.Activity:Count(id, key)) or nil
+    if #ns.Lines("activity.liked") > 0 and ns.random() < Bond.CLOSE_SHARE then
+        return ns.PickLine("activity.liked", { pet = name })
+    end
     return ns.PickLine("activity." .. id .. ".flavor", { pet = name, count = count })
         or ns.T("bond.liked", { pet = name, activity = ns.Personality.NOUN[id] })
 end

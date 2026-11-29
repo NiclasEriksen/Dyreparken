@@ -211,6 +211,13 @@ return function(test, H)
         eq(Lines(), "t.b.1 t.b.close.1 t.b.soul.1", "Sjelevenn")
         ola:Summon(nil)
         eq(Lines(), "t.b.1", "no pet out")
+        -- Any liked line: a close bond's own, some of the time.
+        L["activity.liked.close.1"] = "{pet} er nær"
+        ola:Summon(5159)
+        ola:Dice(0)
+        eq(ns.Bond.LikedLine("jump", "Panda Cub", "s:5159"), "Panda Cub er nær")
+        ola:Dice(0.9)
+        no(ns.Bond.LikedLine("jump", "Panda Cub", "s:5159") == "Panda Cub er nær", "the rest of the time its own")
     end)
 
     test("the new place's and the wish's lines have the class's and race's too", function()

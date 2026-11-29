@@ -222,7 +222,12 @@ Quirks.EGGS = {
     { id = "midsummer", on = "day", always = true, test = Game("midsummer") },
     { id = "harvest", on = "day", always = true, test = Game("harvest") },
     { id = "hallowsend", on = "day", always = true, test = Game("hallowsend") },
-    { id = "winterveil", on = "day", always = true, test = Game("winterveil") },
+    -- (by nature too, the review of 2026-11-28 C6: it lasts 19 days, from 15 December; traits: those with lines)
+    { id = "winterveil", on = "day", always = true,
+        test = function(ctx)
+            if not ns.Holidays:Has(ctx.t, "winterveil") then return nil end
+            return ctx.egg and Quirks.ByNature(ctx) or {}
+        end },
     { id = "fredag13", on = "day", always = true,
         test = function(ctx) return date("%d%w", ctx.t) == "135" and {} end },
     -- Round days since you adopted it, on the day (calendar days, as the
