@@ -199,7 +199,7 @@ end
 local held
 local function Hold()
     if pending and pending ~= held then
-        Later(C.SYNC_HOLD)
+        Later(ns.Hold(C.SYNC_HOLD))
         held = pending
     end
 end
@@ -315,7 +315,8 @@ end
 -- that hears a BONDS saying all it knows (every carer, as many points) before its turn says nothing. Older
 -- clients don't know these kinds: they ask and answer with BOND_REQ and BOND as before, which we still
 -- answer, and their bonds reach us through their own BONDs. New kinds: no X-Protocol bump (spec 52).
-Sync.BONDS_WAIT = { 0.3, 2.5 }
+-- (0.3-2.5 s until the review of 2026-11-28 Y5: two to four still answered, each before it heard the first)
+Sync.BONDS_WAIT = { 0.5, 6 }
 local bondsT = {} -- pet -> its pending answer's timers
 local function Ours(key)
     local g = ns.DB:Guild()
@@ -388,7 +389,7 @@ function Sync:Init()
             -- ours forever (code review 2026-11-11).
             if i > (progress[sender] or 0) then
                 progress[sender] = i
-                if pending then Later(C.SYNC_HOLD) end
+                if pending then Later(ns.Hold(C.SYNC_HOLD)) end
             end
             return
         end

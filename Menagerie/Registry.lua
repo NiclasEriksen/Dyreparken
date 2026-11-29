@@ -225,6 +225,23 @@ function Registry.TrimAll(t, field, max, rank)
     end
 end
 
+-- A relayed copy of someone's bond that grew faster than time allows over the one we hold (the review of
+-- 2026-11-28 Y3: LifeCap counts from BOND_EPOCH, and had passed the top level, so any member could relay a copy
+-- of anyone's bond at Sjelevenn, and peers and the carer's own client took it, for good: points never go down).
+-- Judged from the copy held when this session first heard a newer one (its base; a day newer, the base moves up),
+-- so a chain of copies a second apart can't each take a few days' room. More points never come with an older
+-- stamp. The carer's own messages aren't judged (the server says who sent them), nor a first copy (nothing to
+-- judge it by: LifeCap holds). Honest copies, our other PC's, a peer's from before our days away, always fit.
+local bases = {} -- key .. "\31" .. carer -> { p, t }
+local function TooFast(key, carer, cur, e, from)
+    if not cur or from == nil or from == carer or e.p <= cur.p then return false end
+    if e.t + Config.CLOCK_SLACK < cur.t then return true end
+    local id = key .. "\31" .. carer
+    local b = bases[id]
+    if not b or cur.t - b.t > Wire.LIMITS.DAY then b = { p = cur.p, t = cur.t }; bases[id] = b end
+    return e.p - b.p > Wire.LifeGain(b.t, e.t)
+end
+
 function Registry:MergeLife(key, carer, e, from)
     local g = G()
     if not g or not Registry.ValidBond(key, carer, e) then
@@ -235,6 +252,10 @@ function Registry:MergeLife(key, carer, e, from)
     if cur and (cur.p > e.p or (cur.p == e.p and cur.t >= e.t)) then return false end
     if OwnForged(carer, e.t, from) then
         return ns.Log("Registry", "refused a copy of our bond with %s from %s, stamped since our login", key, tostring(from)) or false
+    end
+    if TooFast(key, carer, cur, e, from) then
+        return ns.Log("Registry", "refused %s's bond with %s from %s: %d -> %d, faster than time allows", carer, key,
+            tostring(from), cur.p, e.p) or false
     end
     if not Admit(carer, from) then return Hold("life", key, carer, e) end
     if not byKey then byKey = {}; g.life[key] = byKey end

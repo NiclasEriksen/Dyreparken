@@ -462,10 +462,25 @@ Wish.WATCH = WATCH
 Wish.GATHER = { mine = true, herb = true, skin = true, fish = true }
 Wish.GATHER_EVERY = 20 -- seconds between two GATHERs of one kind (a fishing cast is ~20 s; a node's few)
 local told = {} -- kind -> GetTime() it was last told
+local users = {} -- sender -> true: a message of ours came from them this session (anyone with Dyreparken)
+
+-- Someone in our party with Dyreparken: heard this session, or in the guild's owners store (each member with it
+-- has an entry there, Owners) (the review of 2026-11-28 Y7: GATHER went every 20 s while gathering, to parties
+-- with nobody to hear it).
+function Wish.Listener()
+    local me, g = ns.PlayerKey(), ns.DB:Guild()
+    local owns = g and g.owns or {}
+    for _, name in ipairs(ns.GroupKeys()) do
+        if name ~= me and (users[name] or owns[name]) then return true end
+    end
+    return false
+end
 
 -- Ours: told the party, a party and not a raid (where nobody listens), at most one a kind per GATHER_EVERY.
 function Wish:Gathered(kind)
     if not Wish.GATHER[kind] or not ns.Plain(IsInGroup()) or ns.Plain(IsInRaid()) then return end
+    local ok, heard = pcall(Wish.Listener) -- (a group's names can read secret: nobody, then)
+    if not (ok and heard) then return end
     local now = GetTime()
     if told[kind] and now - told[kind] < self.GATHER_EVERY then return end
     told[kind] = now
@@ -624,6 +639,7 @@ function Wish:Init()
         Wish:OnActivity(id, key)
     end)
     ns.Comm:Register("GATHER", function(msg, sender) Wish:Heard(sender, msg.g) end, "GROUP")
+    ns.Bus:On("COMM_INCOMING", function(sender) if type(sender) == "string" then users[sender] = true end end)
     -- (world objects, and units for a skinnable corpse; pcall'd: a surprise in a tooltip's data is no Lua error)
     local TDP, types = rawget(_G, "TooltipDataProcessor"), Enum.TooltipDataType
     if TDP and TDP.AddTooltipPostCall and types then

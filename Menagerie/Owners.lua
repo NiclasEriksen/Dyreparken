@@ -264,7 +264,7 @@ local function OnSync(msg, sender)
         -- More to come: a part past the sender's last one holds ours back again (Sync's reasons).
         if i > (progress[sender] or 0) then
             progress[sender] = i
-            if pending then Later(C.OWN_HOLD) end
+            if pending then Later(ns.Hold(C.OWN_HOLD)) end
         end
         return
     end
@@ -273,6 +273,9 @@ local function OnSync(msg, sender)
     local whole = of == 1 or (of and progress[sender] == of - 1)
     progress[sender] = nil
     local mine = Owners:Digest()
+    -- (still apart: one of our rosters may be older, as Sync's. The review of 2026-11-28 Y2: after an owner
+    -- left, the clients online since kept them, and every later login got 4-6 OWN_SYNCs instead of one)
+    if mine ~= msg.d then ns.Guild:Soon() end
     if mine == msg.d then
         if whole and pending then
             ns.Log("Owners", "%s's OWN_SYNC said it all: ours cancelled", tostring(sender))
@@ -300,7 +303,7 @@ function Owners:Init()
     -- first part's chunks went out sent too (review 2026-11-21: 14 of 20 answered one login).
     ns.Bus:On("COMM_INCOMING", function(_, channel)
         if channel == "GUILD" and pending and pending ~= held then
-            Later(C.OWN_HOLD)
+            Later(ns.Hold(C.OWN_HOLD))
             held = pending
         end
     end)

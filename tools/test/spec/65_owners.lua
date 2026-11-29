@@ -298,4 +298,32 @@ return function(test, H)
         eq(ola.ns.Owners:Line("s:72"), nil, "nobody")
         eq(liv.ns.Owners:Line("s:46"), "Ola Nord har dette dyret.")
     end)
+
+    test("an owner who left: clients online since read a new roster, and the next login gets one answer (the review of 2026-11-28 Y2)", function()
+        local w = H.World({ members = H.FOLK })
+        local peers = {}
+        for i = 1, 6 do
+            local name = ("Peer Nr%02d"):format(i)
+            w:AddMember(name, 0)
+            peers[i] = w:AddClient(name, { pets = { 40 + i } })
+        end
+        w:AddMember("Borte Snart", 0)
+        local gone = w:AddClient("Borte Snart", { pets = { 90 } })
+        w:AddMember("Ny Kommer", 0)
+        w:Run(60)
+        gone:Logout()
+        w:Run(400)
+        w:RemoveMember("Borte Snart")
+        w:AddClient("Ny Kommer", { pets = { 70 } })
+        w:Run(1200)
+        Converged(w)
+        no(peers[1].ns.DB:Guild().owns["Borte Snart"], "the leaver dropped")
+        w:AddMember("Ny To", 0)
+        local m = w:Mark()
+        w:AddClient("Ny To", { pets = { 71 } })
+        w:Run(600)
+        local n = 0
+        for i = m + 1, #w.wire do local x = w.wire[i]; if x.kind == "OWN_SYNC" and x.msg.i == 1 then n = n + 1 end end
+        eq(n, 1, "one OWN_SYNC")
+    end)
 end

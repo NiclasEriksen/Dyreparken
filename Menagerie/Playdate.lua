@@ -39,7 +39,9 @@ function Playdate:Announce(to)
     if to then
         if lastAnswer and now - lastAnswer < ANSWER_EVERY then return end
         if lastSent and now - lastSent < ANSWER_GRACE then return end
-        lastAnswer = now
+        -- (the group heard it: it's our announcement too. The review of 2026-11-28 Y4: each answer was followed
+        -- by a second, identical PLAY)
+        lastAnswer, lastSent = now, now
     else
         if lastSent and now - lastSent < PLAY_EVERY then return end
         -- (nobody to play with near us: kept for when there is, review 2026-11-24 Q7: a group formed from afar

@@ -129,6 +129,10 @@ end
 function Wire.LifeCap(f, t)
     return (math.floor((t - f) / L.DAY) + L.LIFE_SPARE_DAYS) * Wire.DayRoom()
 end
+-- The most a bond can grow from a copy stamped t1 to one stamped t2, by the same rule (Registry: a relayed copy).
+function Wire.LifeGain(t1, t2)
+    return (math.floor(math.max(0, t2 - t1) / L.DAY) + L.LIFE_SPARE_DAYS) * Wire.DayRoom()
+end
 
 -- A member's owned pets on the wire (Owners): their species ids, ascending, comma-separated ("40,5159"),
 -- at most OWNS_MAX of them. Ascending and with no zeros in front, so one set has one spelling and digests

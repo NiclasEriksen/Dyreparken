@@ -52,7 +52,11 @@ end
 
 function Version:Init()
     -- HELLO is only ever sent to the guild (Hello below): one by party or whisper is someone else's doing.
-    ns.Comm:Register("HELLO", function(msg, sender) NoteVersion(sender, msg.v) end, "GUILD")
+    -- (its version logged: which old releases are still in the guild, the review of 2026-11-28 Y7)
+    ns.Comm:Register("HELLO", function(msg, sender)
+        ns.Log("Version", "%s runs %s", tostring(sender), tostring(msg.v))
+        NoteVersion(sender, msg.v)
+    end, "GUILD")
     ns.Bus:On("PROTOCOL_MISMATCH", function(sender, theirs, msg, channel)
         if channel ~= "GUILD" then return end -- (any kind: a forger outside the guild can't reach the notice)
         NoteVersion(sender, msg.v)

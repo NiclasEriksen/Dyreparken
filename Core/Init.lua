@@ -412,6 +412,9 @@ end
 -- A time within { lo, hi } seconds, at random (math.random: timing, not a chance the tests pin; Config's
 -- SYNC_DELAY, OWN_DELAY).
 function ns.Within(range) return range[1] + math.random() * (range[2] - range[1]) end
+-- A hold of `base` seconds to twice that, at random (the review of 2026-11-28 Y1: a fixed 20 s hold lined every
+-- client up behind one SYNC, and 13 answered one login in the same second).
+function ns.Hold(base) return base * (1 + math.random()) end
 
 -- The channel to reach our group on, or nil when solo.
 function ns.GroupChannel()
@@ -468,14 +471,14 @@ ns.Config = {
     HELD_MAX = 200,               -- entries by someone the roster doesn't list, waiting in memory for the next roster (Registry: Hold)
     -- Sync's timings (Sync.lua says why each is what it is). Local: peers don't need to agree on them.
     SYNC_GAP = 30,                -- seconds between two SYNCs of ours, at least
-    SYNC_HOLD = 30,               -- seconds ours waits for someone else's SYNC that started arriving
+    SYNC_HOLD = 30,               -- seconds (to twice that, at random: ns.Hold) ours waits for someone else's SYNC that started arriving
     SYNC_MAX_HOLD = 120,          -- ... and however often it's held, it goes this long after it was scheduled
     -- Who owns what (Owners.lua): lazier than the registry's, and local too.
     SYNC_DELAY = { 2, 8 },        -- seconds before our SYNC (Sync) or ACH (Achievements) goes out, at random: a peer
                                   -- with the same news likely says it first
     OWN_DELAY = { 5, 20 },        -- seconds before our OWN_SYNC answers a HELLO, at random (after the registry's SYNC)
     OWN_GAP = 60,                 -- seconds between two OWN_SYNCs of ours, at least
-    OWN_HOLD = 20,                -- seconds ours waits while someone else's OWN_SYNC is arriving ...
+    OWN_HOLD = 20,                -- seconds (to twice that, at random: ns.Hold) ours waits while someone else's OWN_SYNC is arriving ...
     OWN_MAX_HOLD = 180,           -- ... and however often it's held, it goes this long after it was scheduled
     OWN_PER_PART = 25,            -- members per OWN_SYNC part (a part of 25 big collections is ~15 chunks)
     OWN_LEARN_DELAY = 5,          -- seconds after a pet is learned before we tell the guild (a few at once: one OWN)

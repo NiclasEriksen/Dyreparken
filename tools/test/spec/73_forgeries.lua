@@ -101,6 +101,43 @@ return function(test, H)
         ok(ola:Log("refused a copy of our bond with s:5159 from Per Hansen")[1])
     end)
 
+    -- The review of 2026-11-28 Y3: LifeCap counts from BOND_EPOCH and passed the top level, so a relayed copy at
+    -- Sjelevenn got through, on peers and on the carer's own client.
+    test("a relayed bond can't grow faster than time allows over the copy held, nor by a chain of copies", function()
+        local w, ola, kari = World()
+        ola:SetBond(PANDA, 300)
+        kari:SetBond(PANDA, 300, { who = "Ola Nord" })
+        local now, E = w:ServerTime(), kari.ns.Config.BOND_EPOCH
+        local function Relay(p, t)
+            w:InjectMessage("Per Hansen", { k = "BONDS", p = kari.ns.PROTOCOL, pet = PANDA,
+                b = { ["Ola Nord"] = { p = p, f = E, t = t } } })
+            w:Run(10)
+        end
+        Relay(2600, now - 600)
+        eq(kari.ns.Registry:Life(PANDA, "Ola Nord").p, 300, "a peer keeps the real one")
+        ok(kari:Log("refused Ola Nord's bond with s:5159 from Per Hansen")[1])
+        eq(ola.ns.Registry:Life(PANDA, "Ola Nord").p, 300, "so does her own client")
+        no(ola.ns.Bond:Loyal(PANDA))
+        Relay(310, now - 4000)
+        eq(kari.ns.Registry:Life(PANDA, "Ola Nord").p, 300, "more points never with an older stamp")
+        local room = kari.ns.Wire.LifeGain(now, now)
+        for i = 1, 10 do Relay(300 + i * 100, now + i) end
+        local p = kari.ns.Registry:Life(PANDA, "Ola Nord").p
+        ok(p <= 300 + room, "a chain a second apart: at most one hop's room, " .. p)
+    end)
+    test("an honest relayed bond always fits: days away, the carer's other PC", function()
+        local w, ola, kari = World()
+        ola:SetBond(PANDA, 300)
+        kari:SetBond(PANDA, 300, { who = "Ola Nord" })
+        local f = ola.ns.Registry:Life(PANDA, "Ola Nord").f
+        w:SkipDays(5)
+        local now = w:ServerTime()
+        w:InjectMessage("Per Hansen", { k = "BONDS", p = kari.ns.PROTOCOL, pet = PANDA,
+            b = { ["Ola Nord"] = { p = 300 + 5 * kari.ns.Wire.DayRoom(), f = f, t = now - 60 } } })
+        w:Run(10)
+        eq(kari.ns.Registry:Life(PANDA, "Ola Nord").p, 300 + 5 * kari.ns.Wire.DayRoom(), "five full days away: taken")
+    end)
+
     test("names made up for someone can't push out the one they gave their pet", function()
         local w, ola, kari = World()
         ola:SetBond(PANDA, 600)
