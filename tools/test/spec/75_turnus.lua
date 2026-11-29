@@ -216,4 +216,16 @@ return function(test, H)
         ola:SelectPet(46).auto.turnus:Click()
         match(ola:About(PANDA, "herd").text, "^Turnus / Panda Cub / Med deg nå / Velg minst ett dyr til")
     end)
+
+    test("a turn whose pet never came out stays its turn (the review of 2026-11-28 B1)", function()
+        local w, ola, T = Setup()
+        T:Toggle(PANDA); T:Toggle(KITTEN); T:Toggle(CAT)
+        ola:Summon(5159)
+        local got = {}
+        for day = 1, 6 do
+            if day > 1 then w:SkipDays(1); ola:Reload(); w:Settle("hello") end
+            if day % 2 == 1 then Fill(ola, PANDA); w:Run(2); got[#got + 1] = ola.ns.Summon:ActiveKey() end
+        end
+        eq(table.concat(got, ","), KITTEN .. "," .. CAT .. "," .. KITTEN, "the panda full every other day: the others in turn")
+    end)
 end

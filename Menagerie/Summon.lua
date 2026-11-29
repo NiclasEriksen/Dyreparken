@@ -186,6 +186,11 @@ function Summon:SitDown(why)
     seated = true
     ns.Log("Summon", "seated (%s)", why)
     ns.Events:On("PLAYER_STARTED_MOVING", Stand, function() Summon:StoodUp("moved") end)
+    -- A cast stands you up (the review of 2026-11-28 B7: fishing on the spot kept us waiting). One with a cast
+    -- time or channelled only: food and drink are instant, and sit you down.
+    for _, e in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_CHANNEL_START" }) do
+        ns.Events:On(e, Stand, function() Summon:StoodUp("cast") end, "player")
+    end
 end
 
 function Summon:StoodUp(why)

@@ -113,6 +113,16 @@ return function(test, H)
         eq(c.ns.Summon.Busy(), nil, "so does a jump")
     end)
 
+    test("a cast with a cast time stands you up; an instant one (food) doesn't (the review of 2026-11-28 B7)", function()
+        local w, c = Claimed()
+        c:SitKey()
+        eq(c.ns.Summon.Busy(), "sitting")
+        c:Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 433)
+        eq(c.ns.Summon.Busy(), "sitting", "an instant cast: still seated")
+        c:Fire("UNIT_SPELLCAST_CHANNEL_START", "player", "x", 7620)
+        eq(c.ns.Summon.Busy(), nil, "fishing: up")
+    end)
+
     test("the sit key swimming, flying or mounted isn't a seat", function()
         for _, k in ipairs({ "swimming", "flying", "mounted" }) do
             local w, c = Claimed()

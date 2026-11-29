@@ -268,6 +268,27 @@ return function(test, H)
         eq(Told(), 1, "done: quiet")
     end)
 
+    test("a wish dropped from a busy queue is asked again at the pet's next activity (the review of 2026-11-28 B5)", function()
+        local w, ola = H.Setup{ ola = { 5159 } }
+        ola:Slash("adopter panda"); w:Run(5)
+        local function Told() return ola:CountPrinted("Dagens ønske:") end
+        w:SkipDays(1); ola:Reload()
+        local M = ola.ns.Moments
+        local say = M.Say
+        M.Say = function(self, m) if m.id ~= "wish" then return say(self, m) end end -- (dropped, as past LATER_MAX)
+        w:Settle("day"); w:Run(ola.ns.Wish.TELL_AFTER + 20)
+        M.Say = say
+        eq(Told(), 0, "dropped")
+        ola.ns.Activity:Emit("jump", 1); w:Run(20)
+        eq(Told(), 0, "too soon to ask again")
+        w:Run(ola.ns.Wish.RETELL_AFTER)
+        ola.ns.Activity:Emit("jump", 1); w:Run(20)
+        eq(Told(), 1, "asked again")
+        w:Run(ola.ns.Wish.RETELL_AFTER)
+        ola.ns.Activity:Emit("jump", 1); w:Run(20)
+        eq(Told(), 1, "once")
+    end)
+
     -- Review 2026-11-24 Q29: a pet with one wishable like wished for it on half its days.
     test("a pet with few likes to wish for gets more in its wish pool: the unlocked minor like, its families', then general ones", function()
         local w, ola = H.Setup{ ola = { 5159 } }

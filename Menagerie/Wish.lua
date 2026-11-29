@@ -583,7 +583,10 @@ end
 -- and through Moments, one line at a time, a minute after the visit: the day's own lines (a holiday, an egg) go first.
 -- Chatter "Ingenting" hides it as every other.
 Wish.TELL_AFTER = 60
-local tellT = ns.Timers()
+-- Untold this long after it was asked (the moments queue drops what waits past a minute, or past four: the review
+-- of 2026-11-28 B5, a busy login), the pet's next activity asks again.
+Wish.RETELL_AFTER = 300
+local tellT, askedAt = ns.Timers(), nil
 function Wish:Tell()
     local w = self:Today()
     if not w or w.done or w.told then return end
@@ -593,6 +596,7 @@ end
 function Wish:TellNow()
     local w = Stored()
     if not w or w.done or w.told then return end
+    askedAt = GetTime()
     local function Say()
         if w.done or w.told or w ~= Stored() then return end
         ns.Moments:Say({ text = ns.T("wish.today", { line = Wish.Line(w), n = ns.Config.BOND_WISH_POINTS }), key = w.pet,
@@ -601,10 +605,20 @@ function Wish:TellNow()
     if ns.Moments:Pending() then ns.Moments:Later("wish", Say) else Say() end
 end
 
+function Wish:Retell()
+    local w = Stored()
+    if not askedAt or not w or w.done or w.told or ns.Moments:Queued("wish") then return end
+    if GetTime() - askedAt < Wish.RETELL_AFTER then return end
+    ns.Log("Wish", "untold: asked again")
+    Wish:TellNow()
+end
+
 function Wish:Init()
     -- (OnActivity checks the pet out is today's wisher: your adopted pet.)
     ns.Bus:On("ACTIVITY", function(id, _, key)
-        if id == "day" and key and key == ns.Registry:MyPet() then Wish:Tell() end
+        if key and key == ns.Registry:MyPet() then
+            if id == "day" then Wish:Tell() else Wish:Retell() end
+        end
         if Wish.COMPANY[id] then ns.DB.char.company = ns.Now() end
         if Wish.GATHER[id] then Wish:Gathered(id) end
         Wish:OnActivity(id, key)

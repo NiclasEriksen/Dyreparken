@@ -92,9 +92,13 @@ function Turnus:Day()
     local d = char.turnusDay
     if d and d.day == today then return end
     local mine = self:Mine()
-    local turn = self:Next(d and (d.turn or d.key) or ns.Summon:ActiveKey(), mine)
+    -- (a turn that never came out, your adopted pet's day not filled, is still that pet's: the review of
+    -- 2026-11-28 B1, {Panda, Kitten, Cat} with the panda full every other day had Kitten out three times, never Cat)
+    local kept = d and not d.used and d.turn
+    local turn = kept and kept ~= mine and self:Listed(kept) and ns.Bond:Open(kept) and kept
+        or self:Next(d and (d.turn or d.key) or ns.Summon:ActiveKey(), mine)
     local key = mine and ns.Bond:Open(mine) and mine or turn or ns.Summon:ActiveKey()
-    char.turnusDay = { day = today, key = key, turn = turn }
+    char.turnusDay = { day = today, key = key, turn = turn, used = key == turn or nil }
     if key and key ~= ns.Summon:ActiveKey() then
         ns.Summon:Rotate(key)
         ns.PrintGold(ns.T("turnus.day", { pet = ns.Registry:NameOf(key) }))
@@ -109,7 +113,9 @@ function Turnus:TakeOver(key)
     local turn = d and d.day == ns.Today() and d.turn
     local nextKey = turn and turn ~= key and self:Listed(turn) and ns.Bond:Open(turn) and turn or self:Next(key)
     if not nextKey then return false end
-    ns.DB.char.turnusDay = { day = ns.Today(), key = nextKey, turn = nextKey ~= self:Mine() and nextKey or turn }
+    local newTurn = nextKey ~= self:Mine() and nextKey or turn
+    ns.DB.char.turnusDay = { day = ns.Today(), key = nextKey, turn = newTurn,
+        used = newTurn == nextKey or (d and d.day == ns.Today() and d.used) or nil }
     ns.Summon:Rotate(nextKey)
     ns.PrintGold(ns.T("turnus.next", { pet = ns.Registry:NameOf(nextKey), old = ns.Registry:NameOf(key) }))
     return true

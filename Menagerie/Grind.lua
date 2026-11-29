@@ -50,7 +50,14 @@ local function Adjective(l)
     return false
 end
 
-local runs, said = {}, {} -- (a session's: id -> { from, last, n, key, extra, words, pairs }; id -> true once decided)
+-- (a session's: id -> { from, last, n, key, extra, words, pairs }; id -> true once decided today: the review of
+-- 2026-11-28 B4, a 21:30 gold line kept a farm past midnight quiet until a /reload, the roll being the day's)
+local runs, said, saidDay = {}, {}, nil
+local function Said()
+    local today = ns.Today()
+    if saidDay ~= today then said, saidDay = {}, today end
+    return said
+end
 
 -- The word most of a run's kills share, or nil. Two words a clan's (2026-11-27, the user: "Dark Iron dwarves, where
 -- there's the combination of two names that makes up their clan"): a pair with a word after it (Dark Iron Dwarf,
@@ -107,10 +114,15 @@ local function Live(id, key, now)
     local r = runs[id]
     return r and r.key == key and now - r.last <= Grind.GAP and r or nil
 end
+-- A run that's a farm: SPAN long at least, at its kind's pace over all of it.
+local function Ripe(id, r, now)
+    local span = r and now - r.from
+    return span and span >= Grind.SPAN and r.n >= Grind.KINDS[id] * span / 3600 or false
+end
 
 function Grind:OnActivity(id, key, extra, n)
     n = n or 1
-    local pace = self.KINDS[id]
+    local pace, said = self.KINDS[id], Said()
     if not (pace and key) or said[id] then return end
     -- Not in a dungeon, a raid or a battleground (the probe, 2026-11-27: a Scholomance run's Argent Dawn rep spent
     -- the day's roll, and the evening's real farm, Barkskin Burrow in Hyjal, had none left; a dungeon has its own
@@ -128,13 +140,17 @@ function Grind:OnActivity(id, key, extra, n)
         run.extra = extra
     end
     local span = now - run.from
-    if span < self.SPAN or run.n < pace * span / 3600 then return end
+    if not Ripe(id, run, now) then return end
     -- One farm, one line (2026-11-27, the user: "you don't really grind gold, you grind items ... if there's
     -- reputation rewards, it's probably a reputation farm"): rep first, then the mobs, then the coins.
+    -- (only to a run that's a farm itself: a quest's rep every 15 minutes, or a few Deadwood an hour, kept two
+    -- hours of coins quiet, the review of 2026-11-28 B2)
     local mobs = Live("mobs", key, now)
-    if (id == "gold" or id == "mobs") and Live("rep", key, now) and not said.rep then return end
+    local rep = Live("rep", key, now)
+    if (id == "gold" or id == "mobs") and Ripe("rep", rep, now) and not said.rep then return end
     local word = mobs and Grind.Common(mobs)
-    if id == "gold" and word and not said.mobs then return end -- (mobs with no word in common: the coins speak)
+    -- (mobs with no word in common: the coins speak)
+    if id == "gold" and word and Ripe("mobs", mobs, now) and not said.mobs then return end
     if id == "mobs" and not word then return end -- (no word they share: the coins' then)
     if ns.Personality:Dislikes(key)[id] then return end
     -- (busy: the next time it happens asks again)
@@ -157,7 +173,7 @@ function Grind:OnActivity(id, key, extra, n)
 end
 
 -- What this session's runs are (/dp state, tests).
-function Grind:Runs() return runs, said end
+function Grind:Runs() return runs, Said() end
 
 -- The mob a fight just over killed: a dead NPC still targeted, not friendly, not anyone's pet; its name, or nil.
 local unreadable
@@ -179,16 +195,23 @@ function Grind:Init()
     for id in pairs(self.KINDS) do if ns.Activity.KIND[id] then want[id] = true end end
     ns.Activity:WantOnly(Grind, want)
     ns.Bus:On("ACTIVITY", function(id, _, key, _, extra) Grind:OnActivity(id, key, extra) end)
-    local kills = 0 -- (PARTY_KILL in this fight)
+    -- (stale: the fight began with a dead mob targeted, a corpse you were looting, and no other target since: it
+    -- isn't this fight's kill, the review of 2026-11-28 B6)
+    local kills, stale = 0, false -- (PARTY_KILL in this fight)
     ns.Events:On("PLAYER_REGEN_DISABLED", Grind, function()
         kills = 0
-        if ns.Pets:OutKey() then ns.Events:On("PARTY_KILL", Grind, function() kills = kills + 1 end) end
+        if ns.Pets:OutKey() then
+            stale = Grind.Killed() ~= nil
+            ns.Events:On("PARTY_KILL", Grind, function() kills = kills + 1 end)
+            ns.Events:On("PLAYER_TARGET_CHANGED", Grind, function() stale = false end)
+        end
     end)
     ns.Events:On("PLAYER_REGEN_ENABLED", Grind, function()
         ns.Events:Off("PARTY_KILL", Grind)
-        local key, heard = ns.Pets:OutKey(), kills
-        kills = 0
-        if not key then return end
+        ns.Events:Off("PLAYER_TARGET_CHANGED", Grind)
+        local key, heard, was = ns.Pets:OutKey(), kills, stale
+        kills, stale = 0, false
+        if not key or was then return end
         local name = Grind.Killed()
         if not name then return end
         local n = math.min(math.max(heard, 1), Grind.FIGHT_MAX)

@@ -201,6 +201,7 @@ return function(test, H)
         local w, ola = Setup()
         local runs = ola.ns.Grind:Runs()
         local function Fight(kills, name)
+            ola.units.target = { name = name, who = { reaction = 2 } }; ola:Fire("PLAYER_TARGET_CHANGED")
             ola:EnterCombat()
             for _ = 1, kills do ola:Fire("PARTY_KILL", "secret", "secret") end
             ola.units.target = { name = name, who = { dead = true, reaction = 2 } }
@@ -216,5 +217,41 @@ return function(test, H)
         ok(not ola:Listening("PARTY_KILL"), "heard only in a fight")
         ola:Fire("PARTY_KILL"); Kill(ola, "Deadwood Shaman")
         eq(runs.mobs.n, 17, "out of a fight: not counted")
+    end)
+
+    test("a corpse targeted since before the fight isn't this fight's kill (the review of 2026-11-28 B6)", function()
+        local w, ola = Setup()
+        local runs = ola.ns.Grind:Runs()
+        ola.units.target = { name = "Deadwood Shaman", who = { reaction = 2 } }; ola:Fire("PLAYER_TARGET_CHANGED")
+        ola:EnterCombat(); ola.units.target.who.dead = true; ola:LeaveCombat()
+        eq(runs.mobs.n, 1, "the kill")
+        ola:EnterCombat(); ola:LeaveCombat() -- (another mob, killed by the pet with the corpse still targeted)
+        eq(runs.mobs.n, 1, "the old corpse not again")
+        ola:EnterCombat(); ola.units.target = { name = "Deadwood Avenger", who = { reaction = 2 } }
+        ola:Fire("PLAYER_TARGET_CHANGED"); ola.units.target.who.dead = true; ola:LeaveCombat()
+        eq(runs.mobs.n, 2, "retargeted in the fight: counted")
+    end)
+    test("a slow rep or mob run doesn't keep a gold farm quiet (the review of 2026-11-28 B2)", function()
+        local w, ola = Setup()
+        for i = 1, 120 do
+            ola.ns.Activity:Emit("gold", 1)
+            if i % 15 == 0 then ola.ns.Activity:Emit("rep", 1, "Stormwind") end
+            if i % 3 == 0 then Kill(ola, "Deadwood Shaman") end
+            w:Run(60)
+        end
+        w:RunTimers()
+        ok(ola:PrintedLine("grind.gold", { pet = "Panda Cub" }), "two hours of coins, rep 4 and Deadwood 20 an hour: the coins' line")
+    end)
+    test("a farm past midnight: the new day's (the review of 2026-11-28 B4)", function()
+        local w, ola = Setup()
+        w:SetHour(21, 30)
+        for _ = 1, 70 do ola.ns.Activity:Emit("gold", 1); w:Run(60) end
+        w:RunTimers()
+        eq(#ola:Log("gold for %d+ min"), 1, "the evening's line")
+        w:Run(3 * 3600)
+        ola.ns.DB.char.quirkAt = nil
+        for _ = 1, 70 do ola.ns.Activity:Emit("gold", 1); w:Run(60) end
+        w:RunTimers()
+        eq(#ola:Log("gold for %d+ min"), 2, "after midnight, another")
     end)
 end
