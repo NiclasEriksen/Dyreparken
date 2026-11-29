@@ -75,6 +75,7 @@
 ---@field Playdate Dyreparken.Playdate Menagerie/Playdate.lua
 ---@field Quirks Dyreparken.Quirks Menagerie/Quirks.lua
 ---@field Reactions Dyreparken.Reactions Menagerie/Reactions.lua
+---@field Recall Dyreparken.Recall Menagerie/Recall.lua
 ---@field Registry Dyreparken.Registry Menagerie/Registry.lua
 ---@field SceneArt any Dev/SceneArt.lua
 ---@field SceneGallery Dyreparken.SceneGallery Dev/SceneGallery.lua

@@ -222,8 +222,8 @@ Quirks.EGGS = {
     { id = "midsummer", on = "day", always = true, test = Game("midsummer") },
     { id = "harvest", on = "day", always = true, test = Game("harvest") },
     { id = "hallowsend", on = "day", always = true, test = Game("hallowsend") },
-    -- (by nature too, the review of 2026-11-28 C6: it lasts 19 days, from 15 December; traits: those with lines)
-    { id = "winterveil", on = "day", always = true,
+    -- (by nature too, the review of 2026-11-28 C6: it lasts 19 days, from 15 December)
+    { id = "winterveil", on = "day", always = true, traits = { "vinterpels", "solelsker", "kosete", "festglad" },
         test = function(ctx)
             if not ns.Holidays:Has(ctx.t, "winterveil") then return nil end
             return ctx.egg and Quirks.ByNature(ctx) or {}

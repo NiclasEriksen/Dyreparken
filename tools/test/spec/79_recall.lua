@@ -4,8 +4,15 @@ return function(test, H)
     local eq, ok, no = H.eq, H.ok, H.no
     local PANDA = "s:5159"
 
+    -- (the lines in Locale/nb.lua out of the way: only the test's own; before the first look, ns.Variants caches)
+    local function Clear(ns)
+        local gone = {}
+        for k in pairs(ns.Strings) do if k:find("^recall%.") then gone[#gone + 1] = k end end
+        for _, k in ipairs(gone) do ns.Strings[k] = nil end
+    end
     local function Lines(ola)
         local L = ola.ns.L
+        Clear(ola.ns)
         L["recall.first.place.1"] = "{pet} husker {what}. Det er {n} dager siden."
         L["recall.first.boss.1"] = "{pet} husker {what} ({n})."
     end
@@ -54,6 +61,7 @@ return function(test, H)
         ola:Slash("adopter panda"); w:Run(5)
         local function Lines2()
             local L = ola.ns.L
+            Clear(ola.ns)
             L["recall.first.play.1"] = "{pet} husker {friend} hos {owner}."
             L["recall.level.1"] = "{pet} husker da dere ble {level}."
         end
