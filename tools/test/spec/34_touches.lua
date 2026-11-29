@@ -545,6 +545,13 @@ return function(test, H)
         ola:Set("home", "Goldshire")
         ola:Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast", 8690)
         ok(ola:PrintedLine("activity.hearth.flavor_home", { pet = "Bombay Cat", home = "Goldshire" }))
+        -- Not every time (the review of 2026-11-28 C1): the general lines too.
+        ola.ns.Bond.HOME_LINE = 0
+        w:SkipDays(1); ola:Dice()
+        ola:Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast", 8690)
+        ola:LinesOut()
+        ok(ola:Printed("Bombay Cat er glad for å være hjemme!", true), "a general one")
+        ola.ns.Bond.HOME_LINE = 0.4
         ola:Set("home", nil)
         w:SkipDays(1)
         ola:Dice()

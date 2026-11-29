@@ -25,7 +25,7 @@ return function(test, H)
     -- prefixes, each checked against the runtime tables below.
     local DYNAMIC = { "emote.", "time.", "home.", "bond.level.", "decor.level.", "effect.times.", "activity.",
         "holiday.", "trait.", "effect.activity.", "dislike.", "egg.", "voice.", "settings.", "feat.", "card.unlock.", "first.place.", "first.boss.", "first.leader.",
-        "source.", "park.filter.", "wish.say.", "react.", "unlisted.", "play.", "grind." }
+        "source.", "park.filter.", "wish.say.", "react.", "unlisted.", "play.", "grind.", "recall." }
 
     test("ns.T fills named placeholders; a missing key or value shows, never breaks", function()
         local w = H.World()
@@ -133,7 +133,7 @@ return function(test, H)
             -- picks too, for the keys given to it: the wish's from Wish:Grant)
             local base = key:match("^(.+)%.%d+$")
             -- (a moment's variant: ns.Lines mixes prefix.<moment> in, 2026-11-22: .remember, .spring, .cold...)
-            for _, m in ipairs({ "morning", "evening", "night", "winter", "spring", "summer", "autumn", "cold", "warm", "remember" }) do
+            for _, m in ipairs({ "morning", "evening", "night", "winter", "spring", "summer", "autumn", "cold", "warm", "remember", "close", "soul" }) do
                 if base and base:sub(-#m - 1) == "." .. m then base = base:sub(1, -#m - 2) end
             end
             local variant = base and (all:find('ns.PickLine("' .. base .. '"', 1, true)
@@ -195,6 +195,22 @@ return function(test, H)
         eq(Lines({ count = ns.Config.LINES_REMEMBER }), "t.m.1 t.m.evening.1 t.m.remember.1", "a memory from LINES_REMEMBER on")
         c:Dice(0, 3)
         eq(ns.PickLine("t.m", { count = 12 }), "12 times")
+    end)
+
+    test("a line's texts: the bond's, by your level with the pet out (the review of 2026-11-28 C9)", function()
+        local w, ola = H.Setup{ ola = { 5159 } }
+        ola:Slash("adopter panda"); w:Run(5)
+        local ns, L = ola.ns, ola.ns.L
+        L["t.b.1"] = "plain"; L["t.b.close.1"] = "close"; L["t.b.soul.1"] = "soul"
+        local function Lines() return table.concat(ns.Lines("t.b"), " ") end
+        ola:Summon(5159)
+        eq(Lines(), "t.b.1", "a new bond")
+        ola:SetBond("s:5159", 900)
+        eq(Lines(), "t.b.1 t.b.close.1", "level 5")
+        ola:SetBond("s:5159", 2250)
+        eq(Lines(), "t.b.1 t.b.close.1 t.b.soul.1", "Sjelevenn")
+        ola:Summon(nil)
+        eq(Lines(), "t.b.1", "no pet out")
     end)
 
     test("the new place's and the wish's lines have the class's and race's too", function()

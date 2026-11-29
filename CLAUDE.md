@@ -318,7 +318,10 @@ Menagerie/         Pets (journal access, pet keys, OutKey: the pet out now, prob
                    a dead NPC still targeted at PLAYER_REGEN_ENABLED (the fight's PARTY_KILLs counted as its kind, up
                    to 10), an hour of them (not in an instance: none of the farms is) sharing a word in
                    their names, "Deadwood" (a pair: "Dark Iron"; a kind lower case: "ghoul"), gets grind.mobs naming it, and a rep farm's line names them half the
-                   time, grind.repmobs; rep first, then mobs, then coins),
+                   time, grind.repmobs; rep first, then mobs, then coins, each giving way only to a run that's a farm
+                   itself, 2026-11-28), Recall (2026-11-28: once a week a pet of yours recalls a first from its story with
+                   you, a week old at least, at its day's first visit, recall.<kind>.N; and ns.Lines mixes in
+                   prefix.close.N from bond level 5 with the pet out, prefix.soul.N at 7),
                    Holidays (the game's holidays from the calendar, today's, by event id: Lunar Festival, Love is in the Air,
                    Noblegarden, Midsummer, Harvest Festival, Hallow's End, Winter Veil; not the Darkmoon Faire, too often),
                    Personality (likes, and two traits per species from Data/Traits.lua;
@@ -577,7 +580,10 @@ tools/test/        harness.lua (the entry point: simulated clients + network; it
 - **Sync hardening** (code review 2026-11-09): SYNC goes in three parts (records, names, bonds), peers hold back
   theirs when one starts arriving; a part with more than Config.SYNC_MAX_ENTRIES is refused whole; pet keys must be
   "s:<id>" or "n:<name>"; bonds can't start before Config.BOND_EPOCH and hold at most Registry.LifeCap (Wire.DayRoom,
-  85, a day plus three spare days since X-Protocol 10; 75 and one spare until then). Anything that feeds validation or the digest (LEVELS, BOND_DAILY_MAX, LifeCap, GUILD_MAX) needs an
+  85, a day plus three spare days since X-Protocol 10; 75 and one spare until then). A relayed copy (from someone
+  other than the carer) may grow only Wire.LifeGain over the copy held (the days between their stamps, plus the
+  spare days), from the session's base for it, and never with an older stamp (2026-11-28: LifeCap had passed the top
+  level, so a made-up copy at Sjelevenn got through; local, no wire change). Anything that feeds validation or the digest (LEVELS, BOND_DAILY_MAX, LifeCap, GUILD_MAX) needs an
   X-Protocol bump and, for stored data, a migration that brings old entries within it (see migration 8).
   Exception (decided 2026-11-09): the per-member caps on stored names and bonds (Config.NAMES_PER_MEMBER,
   LIFE_PER_MEMBER, migration 9) came without a bump: they only bite under a flood, so mixed versions still agree in

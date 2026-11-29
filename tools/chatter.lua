@@ -61,6 +61,9 @@ local RATES = {
     boss = 0.3, level = 0.25, skill = 3, rep = 2, dance = 0.2, fun = 0.3, chat = 6, cuddle = 0.1, revive = 0.15,
     dive = 0.3, nap = 0.1, campnear = 2, campwarm = 0.3, camp = 0.3, rested = 0.1, meet = 0.5, guildpet = 0.3,
     roll = 0.05, hundred = 0.05, epic = 0.05, newpath = 0.2, misses = 0.2, wipe = 0.05, fall = 0.1,
+    -- (the review of 2026-11-28 C10: the activities it didn't play, modest guesses; pets liking them looked slower)
+    errand = 1, eat = 0.5, sneak = 0.3, duel = 0.05, boat = 0.05, zeppelin = 0.1, rain = 0.15, snow = 0.05,
+    sand = 0.05, guildgroup = 0.3, playmate = 0.05, patted = 0.05, dungeon = 0.15, pvp = 0.1,
 }
 for id, rate in pairs(profile.rates or {}) do RATES[id] = rate end
 for pair in (opt.set or ""):gmatch("[^,]+") do

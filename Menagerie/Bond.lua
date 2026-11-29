@@ -57,6 +57,15 @@ function Bond:Level(points)
     return level, LEVELS[level][2], LEVELS[level][1], nextAt
 end
 
+-- Your bond's level with the pet out, or nil (ns.Lines: a line's .close variants join it from CLOSE, its .soul
+-- ones at the top).
+Bond.CLOSE = 5
+function Bond:OutLevel()
+    local key = ns.Pets and ns.Pets:OutKey()
+    local e = key and ns.Registry:Life(key, ns.PlayerKey())
+    return e and (self:Level(e.p)) or nil
+end
+
 -- The holder's bond with a pet: points, level, name, start, next. nil if free.
 function Bond:Of(key)
     local owner = ns.Registry:Holder(key)
@@ -315,6 +324,7 @@ function Bond.Context()
         city = ns.Personality.CITIES[zone] or false }
     local inside, kind = IsInInstance()
     ctx.instance = inside == true and (kind == "party" or kind == "raid")
+    ctx.indoors = type(IsIndoors) == "function" and ns.Plain(IsIndoors()) == true
     if ctx.group then
         local me = ns.PlayerKey()
         for _, key in ipairs(ns.GroupKeys()) do
@@ -552,6 +562,9 @@ end
 
 Bond.MINOR_FLAVOR = 0.3   -- a minor like's first time in a day: the chance of its line
 
+-- The hearth's line names your home this often (activity.hearth.flavor_home), else a general one.
+Bond.HOME_LINE = 0.4
+
 -- Points for an activity done with a pet of ours out (half for one we
 -- haven't adopted: Bond:Rate).
 -- Seconds between two activities of a kind that give points (2026-11-22, the content review §3.2, the user: "more
@@ -619,15 +632,20 @@ function Bond:OnActivity(id, n, key)
         per, cap = C.BOND_LIKED_POINTS, C.BOND_LIKED_CAP
         flavor = Bond.LikedLine(id, name, key)
         -- Home by name (2026-11-10): the inn you're bound to (GetBindLocation works on Forever: /dp probe api, 2026-11-11).
+        -- Some of the time (the review of 2026-11-28 C1: everyone is bound somewhere, so the general lines never came).
         local home = id == "hearth" and type(GetBindLocation) == "function" and ns.Plain(GetBindLocation())
-        if type(home) == "string" and home ~= "" then flavor = ns.PickLine("activity.hearth.flavor_home", { pet = name, home = home }) end
+        if type(home) == "string" and home ~= "" and ns.random() < Bond.HOME_LINE then
+            flavor = ns.PickLine("activity.hearth.flavor_home", { pet = name, home = home })
+        end
     elseif P:WantsContext(key) then
         -- A unit name we can't read mustn't cost the points: no bonus then.
         local ok, ctx = pcall(Bond.Context)
         for _, t in ipairs(ok and P:Fitting(key, ctx) or {}) do
             if (d.got["trait:" .. t.id] or 0) < Scaled(C.BOND_TRAIT_CAP) then -- (at the pet's rate, as the room below)
                 capKey, per, cap = "trait:" .. t.id, C.BOND_LIKED_POINTS, C.BOND_TRAIT_CAP
-                flavor = ns.PickLine("trait." .. t.id .. ".flavor", { pet = name })
+                if not t.line or ns.Moments.Rolled("trait:" .. t.id, ns.Settings:Chance(t.line, "flavor")) then
+                    flavor = ns.PickLine("trait." .. t.id .. ".flavor", { pet = name })
+                end
                 break
             end
         end

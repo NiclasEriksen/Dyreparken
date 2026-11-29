@@ -107,6 +107,8 @@ local CHAR_DEFAULTS = {
     turnus = nil,              -- { petKey, ... }: the pets that take turns being out, in order (Turnus.lua)
     turnusDay = nil,           -- { day, key, turn }: the day Turnus last picked a pet, which, and whose turn it is after the adopted one
     turnusvakt = nil,          -- { last, n, best, pets = { [petKey] = true } }: days in a row, each a new pet's visit
+    -- [Recall]
+    recall = nil,              -- [petKey] = { at, id }: the last moment from its story it recalled, and when (once a week)
     -- [Activity]
     activity = {},             -- activity counters
     -- [Sources]

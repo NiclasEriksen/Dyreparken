@@ -264,9 +264,12 @@ Personality.TRAITS = {
     { id = "helgedyr", like = "rested", day = function(t) return Personality.IsWeekend(t) and 2 or 1 end,
         dayX = 2, dayFlavor = function(name) return ns.PickLine("trait.helgedyr.dayflavor", { pet = name }) end },
     { id = "flokkdyr", like = "guildgroup", is = { "social" }, against = "einstoing", when = function(ctx) return ctx.guildmates > 0 end },
-    { id = "einstoing", like = "fish", is = { "loner" }, against = "flokkdyr", dislike = "chat", when = function(ctx) return not ctx.group end },
+    { id = "einstoing", like = "fish", is = { "loner" }, against = "flokkdyr", dislike = "chat", when = function(ctx) return not ctx.group and not ctx.city end, line = 0.35 },
     { id = "huleboer", like = "dungeon", against = "friluftsdyr", when = function(ctx) return ctx.instance end },
-    { id = "friluftsdyr", like = "camp", is = { "sleeper" }, place = 1.3, against = "huleboer", when = function(ctx) return not ctx.instance end },
+    { id = "friluftsdyr", like = "camp", is = { "sleeper" }, place = 1.3, against = "huleboer", when = function(ctx) return not (ctx.instance or ctx.city or ctx.indoors) end, line = 0.35 },
+    -- (line: its flavor on this share of days only. The review of 2026-11-28 C3: "not in a group" and "not in a
+    -- dungeon" are nearly always true, so Einstøing and Friluftsdyr spoke on 98% and 92% of days, taking the day's
+    -- liked line's slot, and "gress mellom tærne" at the Orgrimmar auction house. Not in a city, and outdoors.)
     -- 2026-11-12 (the user, for 0.5): from Dyreparken in Kristiansand (Kaptein Sabeltann, Julius, Kardemomme
     -- by, Hakkebakkeskogen, the Nordic wilds and the savanna, the rides), Forever, and the likes no trait had.
     { id = "sjorover", is = { "fighter" }, like = "gold" },                       -- Kaptein Sabeltann: gold!

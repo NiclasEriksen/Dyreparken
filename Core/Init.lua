@@ -295,7 +295,8 @@ end
 -- prefix.class.<class>.N and prefix.race.<race>.N (a mage's pet has a mage's lines too). Mixed in the same way
 -- (2026-11-22): the moment's (prefix.<morning|evening|night>.N, prefix.<season>.N, prefix.<cold|warm>.N: an
 -- evening's fishing, a winter's flight), and a pet's memory, prefix.remember.N, once `vars.count` (how many
--- times it has done this with you) reaches Config.LINES_REMEMBER: those lines say {count}.
+-- times it has done this with you) reaches Config.LINES_REMEMBER: those lines say {count}. And the bond's:
+-- prefix.close.N and prefix.soul.N, by your bond's level with the pet out.
 function ns.Lines(prefix, vars)
     local list = {}
     if strings[prefix] then list[1] = prefix end
@@ -309,6 +310,11 @@ function ns.Lines(prefix, vars)
     Add(prefix .. "." .. season)
     if climate then Add(prefix .. "." .. climate) end
     if vars and type(vars.count) == "number" and vars.count >= ns.Config.LINES_REMEMBER then Add(prefix .. ".remember") end
+    -- Your bond with the pet out (the review of 2026-11-28 C9: from week 4 the bond's level changed nothing it
+    -- said): prefix.close.N from Bond.CLOSE, prefix.soul.N at the top (Sjelevenn), the closer lines too.
+    local level = ns.Bond and ns.Bond.OutLevel and ns.Bond:OutLevel()
+    if level and level >= ns.Bond.CLOSE then Add(prefix .. ".close") end
+    if level and level >= #ns.Bond.LEVELS then Add(prefix .. ".soul") end
     return list
 end
 

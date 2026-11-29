@@ -71,8 +71,9 @@ end
 -- pet's memory once it has done something often), each group listed apart, whenever it would come.
 local MOMENTS = { morning = "in the morning", evening = "in the evening", night = "at night", winter = "in winter",
     spring = "in spring", summer = "in summer", autumn = "in autumn", cold = "in a cold zone", warm = "in a warm zone",
-    remember = "once it has done it " .. ns.Config.LINES_REMEMBER .. " times with you ({count})" }
-local MOMENT_ORDER = { "morning", "evening", "night", "winter", "spring", "summer", "autumn", "cold", "warm", "remember" }
+    remember = "once it has done it " .. ns.Config.LINES_REMEMBER .. " times with you ({count})",
+    close = "from bond level " .. ns.Bond.CLOSE, soul = "at the top bond level (Sjelevenn)" }
+local MOMENT_ORDER = { "morning", "evening", "night", "winter", "spring", "summer", "autumn", "cold", "warm", "remember", "close", "soul" }
 local function Texts(prefix)
     local list = ns.Lines(prefix)
     for n = #list, 1, -1 do

@@ -101,7 +101,8 @@ Reactions.ROWS = {
     { id = "kattedyr", class = "DRUID", on = "cast", spells = { "Cat Form" }, families = { "cat", "rodent", "bird", "frog" },
         apart = { "rodent", "bird", "frog" } },
     { id = "bjornemor", class = "DRUID", on = "cast", spells = { "Bear Form", "Dire Bear Form" }, families = { "bear" } },
-    { id = "kjempeugle", class = "DRUID", on = "cast", spells = { "Moonkin Form" }, rare = true, traits = { "nattugle" },
+    -- (rare until the review of 2026-11-28 C4: a balance druid casts it every day, and heard it every day)
+    { id = "kjempeugle", class = "DRUID", on = "cast", spells = { "Moonkin Form" }, traits = { "nattugle" },
         families = { "owl" } },
     { id = "moonglade", class = "DRUID", on = "cast", spells = { "Teleport: Moonglade" }, families = { "owl", "spirit" } },
     -- Shaman: totems; four kinds within TOTEM_SPAN are a whole garden, a row of its own (2026-11-14, in game: a

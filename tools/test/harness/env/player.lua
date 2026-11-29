@@ -47,6 +47,7 @@ return function(c, env, S)
     env.UnitCastingInfo = function() return S.casting end
     env.UnitChannelInfo = function() return S.channeling end
     env.IsInInstance = function() return S.instance ~= "none", S.instance end
+    env.IsIndoors = function() return S.indoors == true end
     -- name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID,
     -- instanceGroupSize, lfgDungeonID, (one more). Out of one, Forever's (the API probe, 1.60.1): "Eastern Kingdoms",
     -- "none", 0, "", 0, 0, false, 0, 0, nil, false. Inside one, retail's shape (unprobed on Forever): S.instanceName

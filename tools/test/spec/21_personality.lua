@@ -185,6 +185,24 @@ return function(test, H)
         eq(ola:Points(PANDA), start + 20, "an everyday 1, not Flokkdyr's 5")
     end)
 
+    test("Einstøing's line on a day's roll only; its points every day (the review of 2026-11-28 C3)", function()
+        local w, ola = Setup()
+        Give(ola, "einstoing", "huleboer")
+        ola:Slash("adopter panda")
+        w:Run(40)
+        ola.ns.Bond.First = function() end
+        ola.ns.DB.char.wish = { done = true, pet = PANDA, day = ola.ns.Today() }
+        ola:Dice(0.9)
+        local start = ola:Points(PANDA)
+        ola:Fire("QUEST_TURNED_IN", 1); ola:LinesOut()
+        eq(ola:Points(PANDA), start + 5, "the trait's points")
+        eq(Liked(ola, "trait.einstoing.flavor"), 0, "the day's roll lost: no line")
+        w:SkipDays(1); ola:Dice(0)
+        ola.ns.DB.char.wish = { done = true, pet = PANDA, day = ola.ns.Today() }
+        ola:Fire("QUEST_TURNED_IN", 1); ola:LinesOut()
+        eq(Liked(ola, "trait.einstoing.flavor"), 1, "won: its line")
+    end)
+
     test("Nattugle, Einstøing and Friluftsdyr read the clock, the group and the world", function()
         local w, ola, P = Setup()
         local function Fit(id, ctx)
@@ -196,11 +214,16 @@ return function(test, H)
         no(Fit("nattugle", { t = H(4) })); no(Fit("nattugle", { t = H(21) }))
         ok(Fit("einstoing", { group = false })); no(Fit("einstoing", { group = true }))
         ok(Fit("friluftsdyr", { instance = false })); no(Fit("friluftsdyr", { instance = true }))
+        -- Not in a city, and Friluftsdyr outdoors only (the review of 2026-11-28 C3: the Orgrimmar auction house).
+        no(Fit("einstoing", { group = false, city = "Horde" })); no(Fit("friluftsdyr", { city = "Horde" }))
+        no(Fit("friluftsdyr", { indoors = true }))
         -- The context, as Bond builds it.
         local ctx = ola.ns.Bond.Context()
         eq(ctx.group, false); eq(ctx.instance, false); eq(ctx.guildmates, 0)
         ola.state.instance = "raid"
         ok(ola.ns.Bond.Context().instance)
+        eq(ctx.indoors, false); ola.state.indoors = true
+        ok(ola.ns.Bond.Context().indoors)
         -- Only built for a pet with such a trait.
         Give(ola, "kosete", "glupsk")
         no(P:WantsContext(PANDA))

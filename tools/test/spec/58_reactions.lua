@@ -312,18 +312,18 @@ return function(test, H)
         eq(ola.ns.DB.char.reacts.sjalusi.n, 2)
     end)
 
-    test("a rare row on its way isn't decided again: Moonkin twice in one fight is one line after it", function()
-        local w, ola, R = Setup("DRUID")
-        ola.state.spellNames[17] = "Moonkin Form"
+    test("a rare row on its way isn't decided again: Tame Beast twice in one fight is one line after it", function()
+        local w, ola, R = Setup("HUNTER")
+        ola.state.spellNames[16] = "Tame Beast"
         w:Run(30)
         ola.ns.Moments:Say({ text = "Hm.", key = PANDA, why = "another line" }) -- (a line on its way: RARE_SKIP's roll)
         ola:Dice(0)
         ola.state.combat = true; ola:Fire("PLAYER_REGEN_DISABLED")
-        Cast(ola, 17); Cast(ola, 17)
-        ok(ola:Log("kjempeugle: on its way already")[1], "the second: already on its way")
+        Cast(ola, 16); Cast(ola, 16)
+        ok(ola:Log("sjalusi: on its way already")[1], "the second: already on its way")
         ola.state.combat = false; ola:Fire("PLAYER_REGEN_ENABLED")
         w:Run(5)
-        eq(ola.ns.DB.char.reacts.kjempeugle.n, 1)
+        eq(ola.ns.DB.char.reacts.sjalusi.n, 1)
     end)
 
     -- The factions (2026-11-22, 0.10.0): for every character, whatever its class. (The other three moments wait for
