@@ -655,6 +655,10 @@ function Wish:Init()
     self:Arm() -- (a wish made before a /reload)
     -- Adopted or let go: today's wish is another pet's, or none (and what it watched goes).
     ns.Bus:On("MY_RECORD", function() Wish:Arm() end)
+    -- A login's guild comes late (GetGuildInfo is nil for its first moments; a /reload knows it at once): no adopted
+    -- pet yet at the Arm above, so nothing watched all session (2026-11-29, the user: a copper vein hovered for a mining
+    -- wish, after logging in from another character). Again once the roster is read, the guild known.
+    ns.Bus:On("ROSTER", function() Wish:Arm() end)
 end
 
 ------------------------------------------------------------------------------

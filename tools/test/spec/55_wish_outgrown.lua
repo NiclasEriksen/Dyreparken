@@ -203,6 +203,22 @@ return function(test, H)
         ok(W:Today().done)
     end)
 
+    test("a gathering wish made before a logout is watched after the next login, the guild known late", function()
+        local w, ola = Setup("mine")
+        eq(ola.ns.Wish:Today().id, "mine")
+        ola:Logout()
+        local guild = ola.guild
+        ola.guild = nil -- (GetGuildInfo is nil for the first moments of a login; a /reload knows it at once)
+        ola:Login()
+        w:Run(3)
+        eq(ola.ns.Wish:Armed(), false, "no adopted pet known yet")
+        ola.guild = guild
+        w:Run(30)
+        eq(ola.ns.Wish:Armed(), "mine", "once the roster is read")
+        ola:HoverObject({ "Copper Vein", "Mining" })
+        ok(ola.ns.Wish:Today().done)
+    end)
+
     test("a gathering wish comes true by a node hovered: a herb for herbs, not a vein; never in a fight", function()
         local w, ola, W = Setup("herb")
         local wish = W:Today()
