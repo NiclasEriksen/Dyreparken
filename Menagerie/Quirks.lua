@@ -483,7 +483,10 @@ Quirks.EGGS = {
     -- Big: a long time in the air since a jump (Activity.FALL_HIGH). Any other fall that hurt gets a mild line now
     -- and then, an egg of its own, common (Quirks.FALL_SMALL; 2026-11-23, the user: "such a height" after 5% of
     -- health): one egg for both, a walk-off's line used up the day, and a real fall later said nothing.
-    { id = "stup", delay = "now", on = "fall", always = true,
+    -- Each a share of days (2026-12-01, the user: "we take a little bit of fall damage all the time and it seems to
+    -- mention it constantly"; the shaman's saved counts: the small one on every day since it came, rolled anew at
+    -- each fall that hurt): Quirks.FALL_BIG, Quirks.FALL_SMALL, rolled at the day's first fall of the kind.
+    { id = "stup", delay = "now", on = "fall", always = true, chance = function() return Quirks.FALL_BIG end, daily = true,
         traits = { "hoppetass", "skybaren", "rampete", "skoyer", "eventyrlysten", "latsabb", "hjemlengsel", "kjaelen",
             "kosete", "trofast" },
         test = function(ctx)
@@ -493,7 +496,7 @@ Quirks.EGGS = {
         end },
     -- (2026-11-24, from the log: a big fall's line, then a small one's 5 s later. A small fall soon after a big
     -- one stays quiet: Quirks.FALL_QUIET.)
-    { id = "stupliten", delay = "now", on = "fall", chance = function() return Quirks.FALL_SMALL end,
+    { id = "stupliten", delay = "now", on = "fall", chance = function() return Quirks.FALL_SMALL end, daily = true,
         test = function(ctx)
             if ctx.extra or (Quirks.bigFallAt and ns.Now() - Quirks.bigFallAt < Quirks.FALL_QUIET) then return nil end
             return {}
@@ -574,8 +577,9 @@ end
 
 -- (a boss seen fall before 0.05 since 2026-11-19, from 0.15: a dungeon's five bosses had it on 8 of 9 days)
 Quirks.TROPHY, Quirks.TROPHY_NEW = 0.05, 0.5
--- A fall that hurt with no sign it was a big one (egg stup): a mild line, now and then.
-Quirks.FALL_SMALL = 0.35
+-- A fall's lines, a share of days each (rolled at the day's first): a big one (egg stup), and one that hurt with
+-- no sign it was big (egg stupliten), a mild line now and then (0.35 per fall until 2026-12-01: every day).
+Quirks.FALL_BIG, Quirks.FALL_SMALL = 0.5, 0.15
 Quirks.FALL_QUIET = 600 -- seconds after a big fall (or the end of you) when a small one says nothing
 Quirks.REUNION_DAYS, Quirks.REUNION_CHANCE = 3, 0.35 -- (gjensyn: Monday's pet back on Thursday)
 Quirks.REUNION_LONG, Quirks.REUNION_LEVEL = 14, 3 -- (gjensyn, certain: two weeks apart, a Venn or more)
@@ -618,7 +622,8 @@ function Quirks:Egg(on, key, extra, seen)
         if not e.always and not done and M:Pending() and M:Left("quirk", true) == 0 then held = true end
         -- A number is the share of days (rolled once a day, at the first moment its test lets through:
         -- Moments.Rolled); a function's answer is this moment's own chance (a boss never seen fall, a level).
-        local chance, daily = e.chance, type(e.chance) == "number"
+        -- (`daily`: a function's answer rolled as a share of days too, for a share that can change: the settings' tests)
+        local chance, daily = e.chance, type(e.chance) == "number" or e.daily == true
         if type(chance) == "function" then chance = chance(ctx) end -- (false or nil: no roll, the test decides)
         if chance then chance = ns.Settings:Chance(chance, "egg") end
         if dead and e.fight then
