@@ -801,6 +801,21 @@ function Bond:PlaceLine(key, place)
         { pet = ns.Registry:NameOf(key), place = place, count = places and Count(places) or nil })
 end
 
+-- A new pet's first dungeon run has a first at every boss (2026-11-29: Wilted Lashling's three in 12 minutes in
+-- Stratholme, Prairie Wolf Pup's two before it; the user: variety over volume). So BOSS_RUN_LINES lines a pet a run
+-- (a dungeon, by its name, this session); the rest come quiet, their points and story as ever. A boss's own lines
+-- (first.boss.<slug>) always speak.
+Bond.BOSS_RUN_LINES = 2
+local bossRun = { at = nil, n = {} }
+local function RunLine(key)
+    local inside, kind = IsInInstance()
+    if not ns.Plain(inside) or (kind ~= "party" and kind ~= "raid") then return true end
+    local at = ns.Activity.DungeonName()
+    if at ~= bossRun.at then bossRun.at, bossRun.n = at, {} end
+    bossRun.n[key] = (bossRun.n[key] or 0) + 1
+    return bossRun.n[key] <= Bond.BOSS_RUN_LINES
+end
+
 function Bond:First(id, key, extra)
     local text, named
     if id == "boss" and type(extra) == "string" and extra ~= "" and extra ~= "?" then
@@ -813,6 +828,10 @@ function Bond:First(id, key, extra)
         local prefix = slug and #ns.Lines("first.boss." .. slug) > 0 and "first.boss." .. slug or "first.boss"
         named = prefix ~= "first.boss"
         text = ns.PickLine(prefix, { pet = ns.Registry:NameOf(key), boss = extra, count = Count(firsts[key]) })
+        if not named and not RunLine(key) then
+            ns.Log("Bond", "first boss %s for %s: quiet, %d lines this run already", extra, key, Bond.BOSS_RUN_LINES)
+            text = false
+        end
         if Count(firsts[key]) == 1 then ns.Story:Mine(key, "first.boss", extra) end -- (its very first)
     elseif id == "explore" and type(extra) == "string" then
         -- Its very first new place: the second it has seen with you (the first is where it came out).

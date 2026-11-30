@@ -280,6 +280,31 @@ return function(test, H)
         ok(ola:PrintedLine("first.boss.ragnaros", { pet = "Panda Cub" }), "Ragnaros speaks anyway")
     end)
 
+    -- 2026-11-29: a new pet's first run, a first at every boss: three lines in 12 minutes.
+    test("a dungeon run: BOSS_RUN_LINES first-boss lines a pet, the rest quiet with their points; a boss's own speaks", function()
+        local w, ola = H.Setup{ ola = { 5159 } }
+        ola:Slash("adopter panda"); w:Run(5)
+        local B = ola.ns.Bond
+        ola:Travel("Stratholme", { instance = "party" }); w:Run(15)
+        ola:ClearPrinted()
+        local before = select(1, B:Own(PANDA)) or 0
+        for _, boss in ipairs({ "Ezra Grimm", "Cannon Master Willey", "Archivist Galford" }) do
+            B:First("boss", PANDA, boss); w:RunTimers(); ola:LinesOut()
+        end
+        ok(ola:PrintedLine("first.boss", { pet = "Panda Cub", boss = "Ezra Grimm" }))
+        ok(ola:PrintedLine("first.boss", { pet = "Panda Cub", boss = "Cannon Master Willey" }))
+        no(ola:PrintedLine("first.boss", { pet = "Panda Cub", boss = "Archivist Galford" }), "the third: quiet")
+        ok(ola:Log("first boss Archivist Galford for s:5159: quiet")[1])
+        ok(ola.ns.DB.char.firsts[PANDA]["Archivist Galford"], "still a first")
+        ok((select(1, B:Own(PANDA)) or 0) > before, "points all the same")
+        w:SkipDays(1)
+        ola:Travel("Scholomance", { instance = "party" }); w:Run(15)
+        B:First("boss", PANDA, "Ragnaros"); w:RunTimers(); ola:LinesOut()
+        ok(ola:PrintedLine("first.boss.ragnaros", { pet = "Panda Cub" }), "a boss's own lines")
+        B:First("boss", PANDA, "Vectus"); w:RunTimers(); ola:LinesOut()
+        ok(ola:PrintedLine("first.boss", { pet = "Panda Cub", boss = "Vectus" }), "another dungeon: a run of its own")
+    end)
+
     -- Review 2026-11-24 Q10: a boss kill printed a first's line and the day's liked line in the same second.
     test("a first's line and the day's liked line don't come together: the liked one waits for a later moment", function()
         local w, ola = H.Setup{ ola = { 5159 } }
