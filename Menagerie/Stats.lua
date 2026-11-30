@@ -86,11 +86,18 @@ function Stats.Short(n)
     return ns.T(key, { n = (text:gsub("%.", ns.L["stats.decimal"])) })
 end
 
+-- What a chip counts, as a plural: its own word where the activity's noun reads as an amount (2026-11-30, the user:
+-- "2875 rep med Timon" sounds like the reputation earned; it's the times rep went up), else the activity's.
+function Stats.Noun(id)
+    local own = rawget(ns.Strings, "stats.noun." .. id)
+    return own or ns.Personality.NOUN[id]
+end
+
 -- A chip's tooltip: n of activity id with the pet, a round number today, the last place found.
 function Stats.Lines(key, id, n)
     local pet = ns.Registry:NameOf(key)
     local lines = { { id == "day" and ns.T(n == 1 and "stats.days_one" or "stats.days", { n = n, pet = pet })
-        or ns.T("stats.tip", { n = n, what = ns.Personality.NOUN[id], pet = pet }), 1, 1, 1 } }
+        or ns.T("stats.tip", { n = n, what = Stats.Noun(id), pet = pet }), 1, 1, 1 } }
     local round = Stats:RoundToday(key, id)
     if round then lines[#lines + 1] = { ns.T("stats.round", { m = round }), 1, 0.82, 0 } end
     local last = id == "explore" and ns.DB.char.lastPlace[key]

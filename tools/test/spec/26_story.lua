@@ -79,6 +79,9 @@ return function(test, H)
         for _, chip in ipairs(Shown(card.stats)) do if chip.id == "herb" then herb = chip end end
         eq(herb.count.text, "1,1k")
         eq(ola:TipOf(herb)[1], "1140 herbs sammen med Panda Cub")
+        -- Rep counts the times it went up, not the reputation earned (2026-11-30, the user).
+        eq(S.Lines(PANDA, "rep", 2875)[1][1], "2875 rep-økninger sammen med Panda Cub")
+        eq(S.Noun("herb"), ola.ns.L["activity.herb"], "the others: the activity's noun")
     end)
 
     test("today's wish: one of its likes, the same all day; doing it brings 10 points once", function()

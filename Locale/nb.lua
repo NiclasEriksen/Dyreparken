@@ -2393,6 +2393,7 @@ L["decor.level.7"] = "hjerter, og alt gull skinner"
 L["stats.days"] = "{n} dager ute sammen med {pet}"
 L["stats.days_one"] = "1 dag ute sammen med {pet}"
 L["stats.tip"] = "{n} {what} sammen med {pet}"
+L["stats.noun.rep"] = "rep-økninger" -- (2026-11-30, the user: the times it went up, not the reputation earned)
 L["stats.last_place"] = "Sist oppdaget sammen: {place}"
 -- (a chip's count from 1000 on, Stats.Short: "1,1k"; the tooltip says it in full)
 L["stats.short.k"] = "{n}k"
