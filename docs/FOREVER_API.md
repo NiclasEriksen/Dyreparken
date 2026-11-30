@@ -289,6 +289,11 @@ From AutoCompanion (written for Forever, in this AddOns folder):
 - Kill events (2026-11-08, build 70862, `/dp probe kills`): `ENCOUNTER_START`, `ENCOUNTER_END`, `BOSS_KILL`,
   `PLAYER_PVP_KILLS_CHANGED` and `PARTY_KILL` are all valid events. `GetPVPSessionStats()` returns `0, 0` and
   `GetPVPLifetimeStats()` `0, 0` on a character without PvP.
+- **Honorable kills count** (2026-11-29, 1.60.1, Arathi Basin, the kills probe): `GetPVPSessionStats()` and
+  `GetPVPLifetimeStats()` rose by exactly one per kill (session 1 to 35, lifetime 5 to 39 in one match), plain, in
+  combat too. `PLAYER_PVP_KILLS_CHANGED` fires once per kill **for each unit it names** (`player` and a `raidN`, now and
+  then `targettarget`): count the stats' rise, not the events. A battleground also makes
+  `C_Secrets.ShouldAurasBeSecret()` true: auras can't be read there (auto-summon waits for the match to end anyway).
 - **What fires** (2026-11-08, build 70862, a 5-player dungeon, kills probe):
   - `ENCOUNTER_START (id, name, difficulty, size)` and `ENCOUNTER_END (id, name, difficulty, size, success, table)`
     fire for dungeon bosses with plain values (e.g. `3482, "Relic Guardian", 1, 5, 1`). A wipe has `success = 0`

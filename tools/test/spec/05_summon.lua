@@ -287,6 +287,14 @@ return function(test, H)
             w:Run(10)
             eq(c.summonCalls, 0, kind)
         end
+        -- A battleground hides auras (2026-11-29: "eating" all match, retried every 3 s): it's pvp, and no polling.
+        local w, c = Reserved()
+        c:Set("instance", "pvp"); c:Set("secretAuras", true)
+        eq(c.ns.Summon.Busy(), "pvp")
+        c:Slash("adopter panda")
+        local checks = #c:Log("check %(retry%)")
+        w:Run(30)
+        eq(#c:Log("check %(retry%)"), checks, "no retries in a battleground")
     end)
 
     test("busy for over a minute: stops retrying until the next trigger", function()

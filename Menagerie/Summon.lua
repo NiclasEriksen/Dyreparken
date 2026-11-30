@@ -264,6 +264,9 @@ end
 
 -- Why we can't summon right now, or nil when idle.
 local function Busy()
+    -- (first: a battleground hides auras, which reads as eating, and that was retried every 3 s all match, 2026-11-29)
+    local _, kind = IsInInstance()
+    if kind == "pvp" or kind == "arena" then return "pvp" end
     if ns.InCombat() then return "combat" end
     if Truthy(UnitIsDeadOrGhost("player")) then return "dead" end
     if Truthy(IsMounted()) then return "mounted" end
@@ -276,8 +279,6 @@ local function Busy()
     if loading then return "loading" end
     if Eating() then return "eating" end
     if ns.Familiar:Out() then return "familiar" end
-    local _, kind = IsInInstance()
-    if kind == "pvp" or kind == "arena" then return "pvp" end
     return nil
 end
 Summon.Busy = Busy
