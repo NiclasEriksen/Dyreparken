@@ -110,6 +110,8 @@
 ---@type string
 DUEL_WINNER_KNOCKOUT = nil
 ---@type string
+ERR_AUCTION_SOLD_S = nil
+---@type string
 ERR_FISH_ESCAPED = nil
 ---@type string
 ERR_FISH_NOT_HOOKED = nil
