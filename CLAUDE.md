@@ -662,8 +662,11 @@ tools/test/        harness.lua (the entry point: simulated clients + network; it
   the user: only what's earned above 7 counts, and it's the leaderboard's score; stored from the bond's points,
   Bond:Loyalty reads them less LEVELS[7]'s start), at the pet's rate (adopted or not): Bond:Loyalty / AddLoyalty / LoyaltyTotal (a character's sum: a leaderboard later).
   The bond's own `p` goes on as before, within the day's 75 and Wire.LifeCap, so nothing changes on the wire: the
-  points are kept on this client only (g.loyal[carer][pet]), not sent yet (the user: "not yet"; sending them later
-  is a protocol bump with a sanity cap a day). On the card (your own bond) and the pet frame the bar stays, full and gold,
+  points are kept on this client (g.loyal[carer][pet]) and, since 2026-12-06, on the bond entry as `lp` (raw, from
+  the bond's points), published lazily with it: the guild's copy brings them back after a crash. No protocol bump:
+  older clients take the field as it comes; a bad `lp` (Registry.CleanLoyal: below `p`, past LOYAL_DAY_MAX a day) is
+  dropped from the copy, never the entry. HELLO and SYNC carry a finer digest `d2` beside `d` (bonds by 25 points and
+  100 loyalty points), compared only when the other side sent one, so small losses heal at the next login. On the card (your own bond) and the pet frame the bar stays, full and gold,
   with "Lojalitet 1 234" on it and "+N i dag" beside it on the card (2026-12-06; the counter alone in its place
   looked clumsy and said nothing), the "+N" still rising; the level's number becomes a gold star at the top,
   "level 7/7" in the tooltip (a guildmate's pet at the top: the star, its bar).

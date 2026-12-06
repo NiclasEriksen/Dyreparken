@@ -69,7 +69,7 @@ function Version:Hello()
     -- X-Protocol 11; a 0.7 client reads the rest as before).
     if not IsInGuild() then return end
     said = select(2, ns.DB:Guild())
-    ns.Comm:Send("HELLO", { v = ns.VERSION, d = ns.Sync:Digest(), o = ns.Owners:Digest() }, "GUILD")
+    ns.Comm:Send("HELLO", { v = ns.VERSION, d = ns.Sync:Digest(), d2 = ns.Sync:Digest(true), o = ns.Owners:Digest() }, "GUILD")
 end
 
 -- A guild that comes after the login's HELLO (review 2026-11-19): its name not yet known then (the HELLO carried

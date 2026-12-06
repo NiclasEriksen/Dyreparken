@@ -120,6 +120,20 @@ local function ValidLife(e)
 end
 Registry.ValidLife = ValidLife
 
+-- The loyalty points on a bond entry (2026-12-06, the content pass §6: a backup in the guild, and the leaderboard's
+-- data later): `lp`, kept from the bond's points as Bond.lua keeps them, at least `p`, and at most LOYAL_DAY_MAX a
+-- day since the bond began (spare days as LifeCap's). Not part of what makes an entry valid: older clients take it
+-- as it comes (a field they don't read), so one we'd refuse is dropped from the copy, never the entry with it, or
+-- the guild's copies of `p` would part ways. No protocol: nothing else on the wire changed.
+function Registry.CleanLoyal(e)
+    local lp = e.lp
+    if lp == nil then return end
+    local days = math.floor((e.t - e.f) / Wire.LIMITS.DAY) + Wire.LIMITS.LIFE_SPARE_DAYS
+    if type(lp) ~= "number" or lp ~= lp or lp % 1 ~= 0 or lp < e.p or lp > e.p + days * Config.LOYAL_DAY_MAX then
+        e.lp = nil
+    end
+end
+
 -- A whole entry as it sits in its store, author and keys included: what a
 -- merge checks before taking a peer's copy, and WriteOwn before keeping our
 -- own (Sync.TABLES names them per store).
@@ -247,6 +261,7 @@ function Registry:MergeLife(key, carer, e, from)
     if not g or not Registry.ValidBond(key, carer, e) then
         return false
     end
+    Registry.CleanLoyal(e)
     local byKey = g.life[key]
     local cur = byKey and byKey[carer]
     if cur and (cur.p > e.p or (cur.p == e.p and cur.t >= e.t)) then return false end
@@ -259,7 +274,7 @@ function Registry:MergeLife(key, carer, e, from)
     end
     if not Admit(carer, from) then return Hold("life", key, carer, e) end
     if not byKey then byKey = {}; g.life[key] = byKey end
-    byKey[carer] = { p = e.p, f = e.f, t = e.t }
+    byKey[carer] = { p = e.p, f = e.f, t = e.t, lp = e.lp }
     return Trim(g.life, carer, "t", Config.LIFE_PER_MEMBER, key)
 end
 

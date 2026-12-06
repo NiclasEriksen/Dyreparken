@@ -92,22 +92,32 @@ Sync.TABLES = {
         count = true, registry = true },
     -- Bonds by level, not points: points go out lazily (Bond.lua), and peers
     -- shouldn't SYNC over a few points. A level change goes out at once.
+    -- The finer digest (`fine`, HELLO's and SYNC's d2, 2026-12-06): by Sync.FINE_STEP points and Sync.FINE_LOYAL
+    -- loyalty points instead, so points lost in a crash come back from the guild at the next login, not only a
+    -- whole level (IDEAS, known limits). Beside the old one, which older clients go on comparing.
     { wire = "b", part = 3, nested = true, source = function() return R:AdoptedLife() end, valid = R.ValidBond,
         merge = function(key, carer, e, from) return R:MergeLife(key, carer, e, from) end,
         digest = function(key, carer, e) return "b" .. key .. "\31" .. carer .. "\31" .. ns.Bond:Level(e.p) end,
+        fine = function(key, carer, e)
+            return "b" .. key .. "\31" .. carer .. "\31" .. math.floor(e.p / Sync.FINE_STEP) .. "\31"
+                .. math.floor((e.lp or 0) / Sync.FINE_LOYAL)
+        end,
         count = true, registry = true, keyed = true },
 }
 
--- Adler-32 of a canonical listing of every store.
-function Sync:Digest()
+Sync.FINE_STEP, Sync.FINE_LOYAL = 25, 100
+
+-- Adler-32 of a canonical listing of every store. fine: the finer one (d2: rows' `fine` where they have one).
+function Sync:Digest(fine)
     local parts = {}
     for _, row in ipairs(Sync.TABLES) do
+        local digest = fine and row.fine or row.digest
         for k, v in pairs(row.source()) do
             if row.nested then
                 ---@diagnostic disable-next-line: redundant-parameter (the rows' digests differ: nested ones take an author)
-                for author, e in pairs(v) do parts[#parts + 1] = row.digest(k, author, e) end
+                for author, e in pairs(v) do parts[#parts + 1] = digest(k, author, e) end
             else
-                parts[#parts + 1] = row.digest(k, v)
+                parts[#parts + 1] = digest(k, v)
             end
         end
     end
@@ -130,7 +140,7 @@ local function Halve(t)
 end
 -- (measured with what SendFull and Comm:Send add to a part, at their biggest: a part that only just fitted without
 -- them was refused by Send, every time for the same data, review 2026-11-21)
-local SENT_WITH = { i = 999, of = 999, d = 4294967295, k = "SYNC", p = 999 }
+local SENT_WITH = { i = 999, of = 999, d = 4294967295, d2 = 4294967295, k = "SYNC", p = 999 }
 local function Fit(msg, out)
     if ns.Comm.Fits(msg, SENT_WITH) then out[#out + 1] = msg; return end
     local wire, most = nil, 0
@@ -163,7 +173,7 @@ local function SendFull()
     if #parts > #byPart then ns.Log("Sync", "SYNC in %d parts (a part was too big for one)", #parts) end
     for i, msg in ipairs(parts) do
         msg.i, msg.of = i, #parts
-        if i == #parts then msg.d = Sync:Digest() end
+        if i == #parts then msg.d, msg.d2 = Sync:Digest(), Sync:Digest(true) end
         if not ns.Comm:Send("SYNC", msg, "GUILD") then ns.Log("Sync", "SYNC part %d of %d not sent", i, #parts) end
     end
 end
@@ -230,6 +240,12 @@ local function Cancel(by)
 end
 
 local answered = {} -- sender -> "their digest/ours" we last answered a SYNC for
+
+-- Theirs and ours, to compare: the finer digest when they sent one (d2, 2026-12-06), else the old one.
+function Sync.Digests(msg)
+    if msg.d2 ~= nil then return msg.d2, Sync:Digest(true) end
+    return msg.d, Sync:Digest()
+end
 local progress = {} -- sender -> the last part (i) of their SYNC on its way
 
 -- BOND_REQ answers: once per pet every few seconds (Comm:MayReply) let one
@@ -323,7 +339,7 @@ local function Ours(key)
     local t = g and g.life[key]
     if not t or not next(t) then return nil end
     local out = {}
-    for carer, e in pairs(t) do out[carer] = { p = e.p, f = e.f, t = e.t } end
+    for carer, e in pairs(t) do out[carer] = { p = e.p, f = e.f, t = e.t, lp = e.lp } end
     return out
 end
 -- Does `theirs` (carer -> entry) say all `mine` does? Each entry one a merge would take (review 2026-11-21: one
@@ -373,7 +389,9 @@ end
 function Sync:Init()
     -- (HELLO gets through with any protocol: Version compares them; we don't)
     ns.Comm:Register("HELLO", function(msg)
-        if ns.Wire.Compatible(msg.p) and msg.d ~= Sync:Digest() then Schedule() end
+        if not ns.Wire.Compatible(msg.p) then return end
+        local theirs, mine = Sync.Digests(msg)
+        if theirs ~= mine then Schedule() end
     end, "GUILD")
     ns.Comm:Register("SYNC", function(msg, sender, channel)
         if TooBig(msg) then
@@ -398,20 +416,20 @@ function Sync:Init()
         -- HELLO) cancelled the answer a newcomer was waiting for (found 2026-11-11).
         local whole = of and of >= 2 and progress[sender] == of - 1
         progress[sender] = nil
-        local mine = Sync:Digest() -- (once, at the last part)
+        local theirs, mine = Sync.Digests(msg) -- (once, at the last part)
         -- Still apart: one of our rosters may be older than the other's (someone joined or left
         -- in between), and what each keeps differs until both have read a newer one.
-        if mine ~= msg.d then ns.Guild:Soon() end
-        if mine == msg.d and whole then
+        if mine ~= theirs then ns.Guild:Soon() end
+        if mine == theirs and whole then
             Cancel(sender) -- someone said it for us
-        elseif answered[sender] == tostring(msg.d) .. "/" .. mine then
+        elseif answered[sender] == tostring(theirs) .. "/" .. mine then
             -- The same disagreement we answered already: they keep what we refuse (an older
             -- version kept a forgery the rules refuse now). Answering again would go on
             -- forever (code review 2026-11-10); a change on either side answers anew.
             ns.Log("Sync", "%s still differs the same way; not answering again", tostring(sender))
         else
             -- We know things the sender doesn't: answer soon (a hold ends here).
-            answered[sender] = tostring(msg.d) .. "/" .. mine
+            answered[sender] = tostring(theirs) .. "/" .. mine
             Later(ns.Within(C.SYNC_DELAY))
         end
     end, "GUILD")

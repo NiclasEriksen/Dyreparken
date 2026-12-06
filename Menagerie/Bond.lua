@@ -155,7 +155,9 @@ function Bond:Add(points, key)
     -- Within what the wire accepts (Registry.LifeCap), so every copy merges;
     -- never below what we had (a copy that was valid stays ours).
     local p = math.max(before, math.min(before + points, ns.Registry.LifeCap(f, now)))
-    ns.Registry:WriteOwn("life", key, { p = p, f = f })
+    -- (the loyalty points ride along, as kept: a write of the bond's own mustn't drop them)
+    local lp = e and e.lp
+    ns.Registry:WriteOwn("life", key, { p = p, f = f, lp = lp and math.max(lp, p) or nil })
     local oldLevel = self:Level(before)
     local level, name = self:Level(p)
     ns.Log("Bond", "%s +%d -> %d (level %d)", key, points, p, level)
@@ -205,11 +207,14 @@ local function LoyalStore(make)
     return t
 end
 
--- Your loyalty points with a pet, from zero at the top level: nil below it.
+-- Your loyalty points with a pet, from zero at the top level: nil below it. The most of what this client kept, the
+-- bond's points, and the bond entry's `lp` (2026-12-06: kept in the guild too, so a crash before a reload, or another
+-- computer, gets them back from a guildmate's copy).
 function Bond:Loyalty(key)
     if not self:Loyal(key) then return nil end
     local t = LoyalStore()
-    return math.max(t and t[key] or 0, ns.Registry:Life(key, ns.PlayerKey()).p) - LEVELS[#LEVELS][1]
+    local e = ns.Registry:Life(key, ns.PlayerKey())
+    return math.max(t and t[key] or 0, e.p, e.lp or 0) - LEVELS[#LEVELS][1]
 end
 
 -- Your loyalty points with every pet: the character's total (the leaderboard's, later).
@@ -226,7 +231,14 @@ function Bond:AddLoyalty(points, key, base)
     local lp = points > 0 and (base or self:Loyalty(key))
     if not lp then return nil end
     lp = lp + points
-    LoyalStore(true)[key] = lp + LEVELS[#LEVELS][1] -- (kept from the bond's points: Loyalty reads it less the top)
+    local raw = lp + LEVELS[#LEVELS][1] -- (kept from the bond's points: Loyalty reads it less the top)
+    LoyalStore(true)[key] = raw
+    -- On the bond entry too, for the guild to keep (published lazily, as the bond's points are).
+    local e = ns.Registry:Life(key, ns.PlayerKey())
+    if e and (e.lp or 0) < raw then
+        ns.Registry:WriteOwn("life", key, { p = e.p, f = e.f, lp = raw })
+        Schedule(key)
+    end
     local all = ns.DB.char.bondGains
     local list = all[key] or {}
     all[key] = list

@@ -50,14 +50,14 @@ return function(test, H)
         local before = B:Loyalty(PANDA)
         B:Reward("wish", PANDA, false)
         eq(B:Loyalty(PANDA) - before, 10)
-        -- Kept on this client only: not in the bond's entry, nothing new on the wire.
+        -- On the bond's entry too since 2026-12-06 (`lp`, from the bond's points as kept here), and so in its BOND:
+        -- the guild keeps a copy (until then on this client only). Lazily, as the bond's points (Bond's PUBLISH_AFTER).
+        w:Run(1801)
         local e = ola.ns.Registry:Life(PANDA, "Ola Nord")
-        eq(e.lp, nil); eq(ola.ns.DB:Guild().loyal["Ola Nord"][PANDA], B:Loyalty(PANDA) + TOP, "kept from the bond's points")
-        local sent = 0
-        for _, m in ipairs(w.wire) do
-            if m.kind == "BOND" then sent = sent + 1; eq(m.msg.e.lp, nil, "no loyalty points in a BOND") end
-        end
-        ok(sent > 0, "its bond went out, as before")
+        eq(e.lp, B:Loyalty(PANDA) + TOP); eq(ola.ns.DB:Guild().loyal["Ola Nord"][PANDA], B:Loyalty(PANDA) + TOP, "kept from the bond's points")
+        local last
+        for _, m in ipairs(w.wire) do if m.kind == "BOND" then last = m.msg.e end end
+        ok(last, "its bond went out, as before"); eq(last.lp, B:Loyalty(PANDA) + TOP, "with them")
         eq(B:LoyaltyTotal(), B:Loyalty(PANDA), "the character's total: one pet at the top")
         -- Kept across a reload.
         local kept = B:Loyalty(PANDA)
@@ -135,6 +135,44 @@ return function(test, H)
         ola:SetBond(PANDA, 500)
         PF:Bond()
         no(bar.count:IsShown()); no(bar.star:IsShown()); ok(bar.level:IsShown())
+    end)
+
+    -- 2026-12-06 (the content pass §6): a crash before a reload loses what this client kept since the last save; a
+    -- guildmate's copy of the bond entry brings the loyalty points back.
+    test("the guild keeps a copy: lost here in a crash, back from a guildmate's", function()
+        local w = H.World()
+        local ola = w:AddClient("Ola Nord", { pets = { 5159 } })
+        local kari = w:AddClient("Kari Berg", { pets = { 46 } })
+        w:Settle("hello")
+        ola:Slash("adopter panda"); w:Run(5)
+        ola.ns.DB.char.wish = { done = true, pet = PANDA, day = ola.ns.Today() }
+        ola:SetBond(PANDA, TOP + 100)
+        Liked(w, ola, "herb", 6); Liked(w, ola, "fish", 6)
+        w:Run(1801)
+        local had = ola.ns.Bond:Loyalty(PANDA)
+        ok(had >= 140, "earned: " .. had)
+        eq(kari.ns.Registry:Life(PANDA, "Ola Nord").lp, had + TOP, "the guildmate's copy")
+        -- The crash: this client's loyalty and its entry back to before (as the last save had them).
+        local g = ola.ns.DB:Guild()
+        g.loyal["Ola Nord"][PANDA] = TOP + 100
+        g.life[PANDA]["Ola Nord"] = { p = TOP + 100, f = g.life[PANDA]["Ola Nord"].f, t = g.life[PANDA]["Ola Nord"].t - 3600 }
+        eq(ola.ns.Bond:Loyalty(PANDA), 100, "lost here")
+        ola:Reload(); kari:Reload()
+        w:Run(120)
+        eq(ola.ns.Bond:Loyalty(PANDA), had, "back from the guild")
+    end)
+
+    test("a bond entry's loyalty points: dropped from a copy when past what time allows, the entry kept", function()
+        local w, ola = Setup()
+        local R = ola.ns.Registry
+        local f = ola.ns.Now() - 86400
+        local e = { p = TOP + 10, f = f, t = f + 86400, lp = TOP + 10 + 4 * ola.ns.Config.LOYAL_DAY_MAX + 1 }
+        R.CleanLoyal(e); eq(e.lp, nil, "past four days' worth")
+        e.lp = TOP + 5; R.CleanLoyal(e); eq(e.lp, nil, "below the bond's own points")
+        e.lp = TOP + 500; R.CleanLoyal(e); eq(e.lp, TOP + 500)
+        ok(R:MergeLife("s:46", "Kari Berg", { p = 50, f = f, t = f + 60, lp = "x" }, "Kari Berg") ~= nil)
+        local kept = R:Life("s:46", "Kari Berg")
+        ok(kept and kept.p == 50 and kept.lp == nil, "the entry taken, its bad lp not")
     end)
 
     test("numbers in groups of three", function()
