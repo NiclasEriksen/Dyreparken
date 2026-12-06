@@ -126,7 +126,7 @@ return function(test, H)
         ola:SetBond(PANDA, TOP + 10)
         PF:Bond()
         local bar = PF.frame.bar
-        ok(bar.count:IsShown()); eq(bar.count.text, "Lojalitet 10")
+        ok(bar.count:IsShown()); eq(bar.count.text, "10", "the number alone (2026-12-06: the word was noisy there)")
         ok(bar.bg:IsShown()); eq(bar:GetValue(), select(2, bar:GetMinMaxValues()), "a full bar")
         ok(bar.star:IsShown()); no(bar.level:IsShown())
         ola:SetBond(PANDA, 500)

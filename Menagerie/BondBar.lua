@@ -105,7 +105,8 @@ end
 -- The top level, your own (lp: its loyalty points; nil: the plain bar back). Until 2026-12-06 the bar's frame
 -- and fill went and the points floated alone in its place (the user: "looks clumsy, and I have no idea what it
 -- represents"): now the bar stays, full and gold (nothing left to reach), the points on it, counting on.
-function BondBar.Loyal(b, lp)
+-- bare: the number alone (the pet frame's small bar, 2026-12-06, the user: "a bit noisy" with the word).
+function BondBar.Loyal(b, lp, bare)
     local fill = b:GetStatusBarTexture()
     if fill then fill:SetAlpha(1) end
     b.bg:Show(); b.edge:Show()
@@ -114,7 +115,7 @@ function BondBar.Loyal(b, lp)
     b.edge:SetColorTexture(e[1], e[2], e[3], lp and 0.8 or e[4])
     if not lp then return end
     b.spark:Hide()
-    b.count:SetText(ns.T("bond.loyal", { n = ns.Grouped(lp) }))
+    b.count:SetText(bare and ns.Grouped(lp) or ns.T("bond.loyal", { n = ns.Grouped(lp) }))
     b:Set(lp, 0, math.max(lp, 1), ns.Scenes.GOLD)
 end
 

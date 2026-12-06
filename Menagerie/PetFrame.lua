@@ -467,7 +467,7 @@ function PF:Bond(animate)
     local tier = ns.Scenes.Tier(level)
     -- At the top level: the loyalty points on a full gold bar, counting on (BondBar.Loyal; its numbers rise as before).
     local lp = ns.Bond:Loyalty(key)
-    ns.BondBar.Loyal(bar, lp)
+    ns.BondBar.Loyal(bar, lp, true) -- (the number alone: the card has the words)
     if lp then
         points = lp
     else
