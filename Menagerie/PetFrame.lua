@@ -702,8 +702,12 @@ function PF:Lines()
     local lines = { { ns.Registry:NameOf(self.key), 1, 0.82, 0 } }
     if self.said and GetTime() - self.saidAt < self.SAY_TIP_FOR then lines[2] = { self.said, 0.85, 0.7, 1, true } end
     if self.key then
+        -- (at the top level today's loyalty points: no day's limit there, and "75 av 75" said it was done for the
+        -- day, 2026-12-06, the user)
         local got, max = ns.Bond:Today(self.key)
-        lines[#lines + 1] = { ns.T("petframe.today", { n = got, max = max }), 0.8, 0.8, 0.8 }
+        local text = ns.Bond:Loyalty(self.key) and ns.T("petframe.today.loyal", { n = ns.Bond:LoyalToday(self.key) })
+            or ns.T("petframe.today", { n = got, max = max })
+        lines[#lines + 1] = { text, 0.8, 0.8, 0.8 }
         local state, other = self:DayState()
         if state == "swap" then
             local c = self.SWAP_COLOR

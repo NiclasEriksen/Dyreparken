@@ -2298,6 +2298,7 @@ L["settings.petframealpha.tip"] = "Hvor synlig dyret er når ingenting skjer."
 L["settings.petframeart.tip"] = "Bakgrunn og ramme som på dyrekortet, i fargene til båndet ditt. Av: kun dyret og navnet på skjermen."
 L["petframe.tip"] = "Klikk for å se dyret."
 L["petframe.today"] = "I dag: {n} av {max} båndpoeng"
+L["petframe.today.loyal"] = "I dag: +{n} lojalitetspoeng"   -- at the top level: no day's limit
 L["petframe.swap"] = "{pet} har fortsatt plass i dag. Trykk «Bytt til» på kortet til {pet}."   -- the day full, another with room
 -- (2026-11-13: a draft, for the user to edit) A click on the pet frame with the Pets page closed.
 L["petframe.open_hint"] = "Åpne pet-samlingen, så viser jeg {pet}."
