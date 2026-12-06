@@ -87,6 +87,10 @@ return function(c, env, S)
     env.ERR_NEWTAXIPATH = "New flight path discovered!"
     env.ERR_LEARN_SPELL_S = "You have learned a new spell: %s."
     env.ERR_LEARN_ABILITY_S = "You have learned a new ability: %s."
+    env.ERR_AUCTION_SOLD_S = "A buyer has been found for your auction of %s."
+    -- (a vendor's "Repair all": S.repairCost copper, paid by RepairAllItems)
+    env.GetRepairAllCost = function() return S.repairCost or 0, (S.repairCost or 0) > 0 end
+    env.RepairAllItems = function() S.repairCost = 0 end
     env.ERR_FISH_NOT_HOOKED = "No fish are hooked."
     env.ERR_ZONE_EXPLORED = "Discovered: %s" -- (Forever's, /dp probe api 2026-11-11)
     env.ERR_ZONE_EXPLORED_XP = "Discovered %s: %d experience gained" -- (retail's)

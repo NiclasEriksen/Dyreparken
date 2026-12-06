@@ -503,6 +503,23 @@ Quirks.EGGS = {
     -- Each a share of days (2026-12-01, the user: "we take a little bit of fall damage all the time and it seems to
     -- mention it constantly"; the shaman's saved counts: the small one on every day since it came, rolled anew at
     -- each fall that hurt): Quirks.FALL_BIG, Quirks.FALL_SMALL, rolled at the day's first fall of the kind.
+    -- (2026-12-06, the content pass §3) Someone's emote at you: by nature (a Kjælen pet wants some too, a Venneflokk
+    -- one greets them back, an Einstøing hides), else the emote's own line, naming them. A big repair bill, by nature
+    -- (a Sjørøver counts the coins, an Ordensdyr tuts). An auction sold (a Sjørøver haggled, a Håndverker hopes you
+    -- made it). Rare by nature: each the day's first time, half the days.
+    { id = "hilsen", delay = "now", on = "emoted", always = true, chance = 0.5,
+        traits = { "kjaelen", "venneflokk", "einstoing" },
+        test = function(ctx)
+            local kind, who = tostring(ctx.extra):match("^(%a+)\31(.+)$")
+            if not kind then return nil end
+            local v = Quirks.ByNature(ctx)
+            if v and v._key then return v end
+            return { _key = ns.Strings["egg.hilsen." .. kind .. ".1"] and "egg.hilsen." .. kind or nil, who = who }
+        end },
+    { id = "reparasjon", delay = "now", on = "repair", always = true, traits = { "sjorover", "ordensdyr" },
+        test = function(ctx) return Quirks.ByNature(ctx) end },
+    { id = "auksjon", delay = "now", on = "auction", always = true, chance = 0.5, traits = { "sjorover", "handverker" },
+        test = function(ctx) return Quirks.ByNature(ctx) end },
     -- Hidden (2026-12-06, the content pass §5): a big fall in Thunder Bluff, its own line, in the big fall's place.
     { id = "tordenstup", delay = "now", on = "fall", always = true, test = function(ctx)
         if not Quirks.InThunderBluff() or not (ctx.extra == "high" or ctx.extra == "dead") then return nil end

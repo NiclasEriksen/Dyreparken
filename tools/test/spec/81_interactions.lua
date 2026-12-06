@@ -1,0 +1,81 @@
+-- Three new things the pet reacts to (2026-12-06, the content pass §3, the user ticked them): another player's emote
+-- at you, a big repair bill, an auction sold. Eggs, by nature.
+return function(test, H)
+    local eq, ok = H.eq, H.ok
+
+    local function Setup(traits)
+        local w, ola, kari = H.Setup{ ola = { 5159 }, kari = { 46 } }
+        ola:Slash("adopter panda"); w:Run(5)
+        ola:Traits(traits or {})
+        ola:Dice(0.99) -- (past the nature share: the general lines; each egg's day roll wins at 0 below)
+        ola:QuirksNow()
+        return w, ola, kari
+    end
+    local function Emote(ola, text, sender, guid)
+        ola:Fire("CHAT_MSG_TEXT_EMOTE", text, sender, "", "", "", "", 0, 0, "", 0, 1, guid or "Player-1-OTHER")
+        ola.world:RunTimers()
+    end
+
+    test("someone's emote at you: read from the enUS text; the emote's line, naming them; your own isn't", function()
+        local _, ola = H.Setup{ ola = { 5159 } }
+        local Act = ola.ns.Activity
+        eq(select(1, Act.EmoteAtYou("Kari Berg hugs you.")), "hug")
+        eq(select(2, Act.EmoteAtYou("Kari Berg waves at you.")), "Kari Berg")
+        eq(Act.EmoteAtYou("Kari Berg waves."), nil, "not at you")
+        eq(Act.EmoteAtYou("You hug Kari Berg."), nil)
+    end)
+
+    test("a hug at you: the pet's line naming them, once a day; a guildmate's counts as meeting them", function()
+        local w, ola = Setup()
+        ola:Dice(0)
+        local meet = select(3, ola.ns.Activity:Count("meet")) or 0
+        Emote(ola, "Kari Berg hugs you.", "Kari Berg")
+        eq(ola:Eggs("hilsen"), 1)
+        ok(ola:Printed("Kari Berg", true), "named")
+        eq((select(3, ola.ns.Activity:Count("meet")) or 0) - meet, 1, "a guildmate: met")
+        w:Run(120)
+        Emote(ola, "Kari Berg waves at you.", "Kari Berg")
+        eq(ola:Eggs("hilsen"), 1, "once a day")
+        -- One's own emote at someone isn't one at you.
+        Emote(ola, "You hug Kari Berg.", "Ola Nord", ola.env.UnitGUID("player"))
+        eq(ola:Eggs("hilsen"), 1)
+    end)
+
+    test("a Kjælen pet wants some attention too; an Einstøing hides", function()
+        local _, ola = Setup({ "kjaelen", "glupsk" })
+        ola:Dice(0)
+        Emote(ola, "Kari Berg hugs you.", "Kari Berg")
+        ok(ola:Printed("vil også ha litt oppmerksomhet", true))
+        local _, per = Setup({ "einstoing", "glupsk" })
+        per:Dice(0)
+        Emote(per, "Kari Berg bows before you.", "Kari Berg")
+        ok(per:Printed("gjemmer seg bak deg", true))
+    end)
+
+    test("a big repair bill: said when you repair all; a small one isn't", function()
+        local w, ola = Setup()
+        ola:Dice(0)
+        local A = ola.ns.Activity
+        ola.state.level = 60
+        ola.state.repairCost = A.RepairBig() - 1
+        ola:Fire("MERCHANT_SHOW"); ola.env.RepairAllItems(); w:RunTimers()
+        eq(ola:Eggs("reparasjon"), 0, "under the line: nothing")
+        ola.state.repairCost = A.RepairBig()
+        ola:Fire("MERCHANT_SHOW"); ola.env.RepairAllItems(); w:RunTimers()
+        eq(ola:Eggs("reparasjon"), 1)
+        ok(ola:Printed("reparasjonen kostet", true) or ola:Printed("smeden tok seg godt betalt", true))
+        -- Lower levels: a lower line.
+        ola.state.level = 30
+        ok(A.RepairBig() < A.REPAIR_BIG)
+    end)
+
+    test("an auction sold: the system line, by nature", function()
+        local w, ola = Setup({ "sjorover", "glupsk" })
+        ola:Dice(0)
+        ola:Fire("CHAT_MSG_SYSTEM", "A buyer has been found for your auction of Linen Cloth.")
+        w:RunTimers()
+        eq(ola:Eggs("auksjon"), 1)
+        ok(ola:Printed("En god handel, kaptein!", true))
+        ok(ola:Log("auction %+1 .*Linen Cloth")[1], "the item noted")
+    end)
+end

@@ -1646,6 +1646,28 @@ L["egg.stup.kosete.1"] = "{pet} legger seg tett inntil deg til det slutter å gj
 L["egg.stup.kosete.2"] = "{pet} har bestemt at du ikke skal gå noe sted uten det på en stund."
 L["egg.stup.trofast.1"] = "{pet} forlater deg ikke et sekund etter det fallet."
 L["activity.fall"] = "store fall"
+-- Someone's emote at you (2026-12-06): {who} the one who did it; by nature, else the emote's own
+L["egg.hilsen.1"] = "{pet} så at {who} hilste på deg, og hilser forsiktig tilbake."
+L["egg.hilsen.hug.1"] = "{pet} så at {who} klemte deg, og vil gjerne ha en klem den også."
+L["egg.hilsen.hug.2"] = "{pet} synes {who} var snill som klemte deg."
+L["egg.hilsen.kiss.1"] = "{pet} ser på {who} og så på deg. Hva var det der?"
+L["egg.hilsen.wave.1"] = "{pet} vinker tilbake til {who} på sin egen måte."
+L["egg.hilsen.wave.2"] = "{pet} så at {who} vinket. Den lurer på om vinkingen var til den også."
+L["egg.hilsen.bow.1"] = "{pet} prøver å bukke tilbake til {who}. Det ble nesten et bukk."
+L["egg.hilsen.cheer.1"] = "{pet} jubler med, selv om den ikke vet hvorfor {who} heier."
+L["egg.hilsen.kjaelen.1"] = "{pet} vil også ha litt oppmerksomhet nå!"
+L["egg.hilsen.venneflokk.1"] = "{pet} hilser fornøyd tilbake. Alle er venner her."
+L["egg.hilsen.einstoing.1"] = "{pet} gjemmer seg bak deg til de har gått videre."
+-- A big repair bill (2026-12-06): by nature, else a plain one
+L["egg.reparasjon.1"] = "{pet} så hvor mye reparasjonen kostet og holdt seg for øynene."
+L["egg.reparasjon.2"] = "{pet} synes smeden tok seg godt betalt i dag."
+L["egg.reparasjon.sjorover.1"] = "{pet} teller myntene som forsvinner og sukker tungt. Så mye gull!"
+L["egg.reparasjon.ordensdyr.1"] = "{pet} synes du burde passe bedre på tingene dine."
+-- An auction sold (2026-12-06): by nature, else a plain one
+L["egg.auksjon.1"] = "{pet} er sikker på at det var den som forhandlet fram prisen."
+L["egg.auksjon.2"] = "{pet} lurer på hvem som kjøpte det, og om de blir glade for det."
+L["egg.auksjon.sjorover.1"] = "{pet} gnir seg i hendene. En god handel, kaptein!"
+L["egg.auksjon.handverker.1"] = "{pet} håper det var noe dere laget selv. Da er den ekstra stolt."
 -- Hidden (2026-12-06): a big fall in Thunder Bluff; 42 jumps in a row; midnight in Deadwind Pass; a dance on a
 -- zeppelin in the air; 14 March at 3:14
 L["egg.tordenstup.1"] = "{pet} har alltid lurt på hvor langt det er ned fra Thunder Bluff. Nå vet den det."
@@ -1756,6 +1778,9 @@ L["activity.playmate"] = "en lekeavtale"
 L["activity.patted"] = "en klapp fra guilden"
 L["activity.misses"] = "bom på rad" -- (eggs only: Quirks' bom and motstand)
 L["activity.jumprow"] = "hopp på rad" -- (eggs only: a hidden one)
+L["activity.emoted"] = "hilsener" -- (eggs only)
+L["activity.repair"] = "store reparasjoner" -- (eggs only)
+L["activity.auction"] = "solgte auksjoner" -- (eggs only)
 L["activity.resisted"] = "trolldom som prellet av"
 L["activity.wipe"] = "wipes" -- (eggs only: Quirks' wipe)
 L["activity.routed"] = "tap i battlegrounds" -- (eggs only: Quirks' rumpejuling)

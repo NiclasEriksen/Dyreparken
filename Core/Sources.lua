@@ -192,6 +192,65 @@ for _, kind in ipairs({ "dance", "cuddle", "fun" }) do
     end })
 end
 
+-- Someone's emote at you (2026-12-06, the content pass §3): another player's /hug, /kiss, /wave, /bow or /cheer with
+-- you as its target, as the enUS client says it ("Kari hugs you."). extra: "kind\31who". Once a minute per kind, as
+-- your own emotes; a guildmate's counts as meeting them too (meet: Venneflokk's like).
+Activity.AT_YOU = { { "hug", " hugs you%.$" }, { "kiss", " kisses you%.$" }, { "wave", " waves at you%.$" },
+    { "bow", " bows before you%.$" }, { "cheer", " cheers at you%.$" } }
+function Activity.EmoteAtYou(text)
+    text = Plain(text)
+    if type(text) ~= "string" then return nil end
+    for _, row in ipairs(Activity.AT_YOU) do
+        local who = text:match("^(.-)" .. row[2])
+        if who and who ~= "" then return row[1], who end
+    end
+end
+Activity:Source({ id = "emoted", events = { "CHAT_MSG_TEXT_EMOTE" }, filter = function(_, text, sender, ...)
+    if Own((select(10, ...))) then return nil end
+    local kind, who = Activity.EmoteAtYou(text)
+    if not kind then return nil end
+    local last, now = DaySet("emoted"), ns.Now()
+    if last[kind] and now - last[kind] < Activity.EMOTE_EVERY then return nil end
+    last[kind] = now
+    local name = ns.NormalizeName(Plain(sender) or who)
+    if name and ns.Guild:IsMember(name) then Activity:Emit("meet", 1, name) end
+    return 1, kind .. "\31" .. who
+end })
+
+-- A big repair bill (2026-12-06, the content pass §3): what "Repair all" cost, read as the vendor's window opens and
+-- after each change of your gear's durability, told when you press it (RepairAllItems, hooked) and it was over
+-- Activity.RepairBig() (5 gold at 60, less below: a squared share of your level). extra: copper.
+Activity.REPAIR_BIG, Activity.REPAIR_MIN = 50000, 2000
+function Activity.RepairBig()
+    local level = Plain(UnitLevel("player")) or 60
+    return math.max(Activity.REPAIR_MIN, math.floor(Activity.REPAIR_BIG * (level / 60) ^ 2))
+end
+local repairCost = 0
+Activity:Source({ id = "repair", events = { "MERCHANT_SHOW", "UPDATE_INVENTORY_DURABILITY" },
+    available = function() return type(GetRepairAllCost) == "function" and type(RepairAllItems) == "function" end,
+    hook = function(fire)
+        if type(RepairAllItems) == "function" then hooksecurefunc("RepairAllItems", function() fire() end) end
+    end,
+    filter = function(event)
+        if event ~= "hook" then
+            repairCost = Plain((GetRepairAllCost())) or 0
+            return nil
+        end
+        local cost = repairCost
+        repairCost = 0
+        if type(cost) == "number" and cost >= Activity.RepairBig() then return 1, cost end
+    end })
+
+-- One of your auctions sold (2026-12-06, the content pass §3): ERR_AUCTION_SOLD_S, "A buyer has been found for your
+-- auction of %s.", in system chat wherever you are. extra: the item.
+Activity:Source({ id = "auction", events = { "CHAT_MSG_SYSTEM" },
+    available = function() return Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S) ~= nil end,
+    filter = function(_, text)
+        text = Plain(text)
+        local item = type(text) == "string" and text:match(Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S))
+        if item then return 1, item end
+    end })
+
 -- A fall (2026-11-12, the user: "taking a lot of fall damage should be an event"). Read from health until
 -- 2026-11-19, when the log showed UnitHealth("player") is secret out of combat too: it never fired. What a fall
 -- looks like (/dp probe api fall, the user's jumps, build 70959): out of combat, at the landing, UNIT_COMBAT on you,
