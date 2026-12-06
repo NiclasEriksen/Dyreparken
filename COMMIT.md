@@ -7,7 +7,8 @@
 
 _Developed with the help of Claude (Anthropic)._
 
-<!-- Write a very short summary here first (the user, 2026-11-24): one or two sentences, "**In short:** your pet now writes you a letter every Sunday and brings you small treasures from the places you visit together. Also new: a treasure-hunting trait, reactions to hugs, repair bills and sold auctions, thirty new lines, and loyalty points the guild keeps safe for you.
+<!-- Write a very short summary here first (the user, 2026-11-24): one or two sentences, "**In short:** ...". -->
+**In short:** your pet now writes you a letter every Sunday and brings you small treasures from the places you visit together. Also new: a treasure-hunting trait, reactions to hugs, repair bills and sold auctions, thirty new lines, and loyalty points the guild keeps safe for you.
 
 - Every Sunday evening your adopted pet writes you a letter about your week together: places, bosses, playdates, wishes and more, in its own voice (read them again on the book's Brev tab)
 - Pets bring you small treasures from the places you visit together, kept in their own chest on the book's Skatter tab, with achievements for collecting them
