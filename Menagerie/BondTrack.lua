@@ -143,11 +143,9 @@ function Track:Build(card, c, panel)
     b.yours:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -12, ns.JournalUI.ROW_Y.personality)
     b.yours:SetJustifyH("RIGHT")
     b.yours:SetTextColor(1, 0.6, 0.7)
-    -- The top level, your own: loyalty points instead of the bar (2026-11-19, the user: the bar goes at 7), in
-    -- the bar's place; the bar stays, invisible, for the rising numbers (from its middle, under the counter).
-    b.count = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    -- The top level, your own: the loyalty points on a full gold bar (BondBar.Loyal), today's beside it.
+    b.count = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     b.count:SetPoint("CENTER", b, "CENTER", 0, 0)
-    b.count:SetTextColor(1, 0.85, 0.4)
     b.count:Hide()
 
     -- The medallion, rising out of the panel's top right (BondBar.Medal: the pet frame's too; "level 7/7" in its
@@ -224,10 +222,11 @@ function Track:Update(card, key, color)
     local lp = shownMine and not quiet and ns.Bond:Loyalty(key)
     self:Counter(b, lp)
     if lp then
-        b:Set(lp, lp - 1, lp + 1, tier) -- (the numbers rise from the middle, where the counter is)
         self:Gains(card, key, lp)
         b.text:SetText("")
-        b.next:SetText("")
+        local today = ns.Bond:LoyalToday(key)
+        b.next:SetText(today > 0 and ns.T("bond.loyal.today", { n = ns.Grouped(today) }) or "")
+        b.next:SetTextColor(0.5, 0.8, 1)
     else
         -- The bar: from the tier's dark to its bright (the top level: full), a spark at the tip.
         b:Set(points, from, nextAt or math.max(points, 1), tier)
@@ -310,14 +309,8 @@ end
 
 -- The loyalty counter in the bar's place (lp), or the bar back (nil).
 function Track:Counter(b, lp)
-    local fill = b:GetStatusBarTexture()
-    if fill then fill:SetAlpha(lp and 0 or 1) end
-    b.bg:SetShown(not lp); b.edge:SetShown(not lp)
-    if lp then
-        b.spark:Hide(); b.today:Hide()
-        b.count:SetText(ns.T("bond.loyal", { n = ns.Grouped(lp) }))
-    end
-    b.count:SetShown(lp and true or false)
+    ns.BondBar.Loyal(b, lp)
+    if lp then b.today:Hide(); b.todayShare = nil end
 end
 
 ------------------------------------------------------------------------------

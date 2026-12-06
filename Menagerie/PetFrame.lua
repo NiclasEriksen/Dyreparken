@@ -162,9 +162,8 @@ function PF:Build()
     bar.medal = ns.BondBar.Medal(bar, self.MEDAL, "GameFontNormal")
     bar.medal:SetPoint("CENTER", bar, "LEFT", -(medal / 2 + 6), 0)
     bar.level, bar.star = bar.medal.num, bar.medal.star
-    bar.count = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    bar.count:SetPoint("LEFT", bar, "LEFT", 2, 0)
-    bar.count:SetTextColor(1, 0.85, 0.4)
+    bar.count = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bar.count:SetPoint("CENTER", bar, "CENTER", 0, 0)
     bar.count:Hide()
     f.bar = bar
 
@@ -466,18 +465,15 @@ function PF:Bond(animate)
     local points, level, _, from, nextAt = ns.Bond:Own(key)
     if not points then self.points = nil; bar:Hide(); return self:Day() end
     local tier = ns.Scenes.Tier(level)
-    -- At the top level: the loyalty points, counting on, instead of the bar (its numbers rise as before).
+    -- At the top level: the loyalty points on a full gold bar, counting on (BondBar.Loyal; its numbers rise as before).
     local lp = ns.Bond:Loyalty(key)
-    local fill = bar:GetStatusBarTexture()
-    if fill then fill:SetAlpha(lp and 0 or 1) end
-    bar.bg:SetShown(not lp); bar.edge:SetShown(not lp)
-    bar.spark:SetShown(not lp and nextAt ~= nil and points > from)
-    bar.count:SetShown(lp and true or false)
+    ns.BondBar.Loyal(bar, lp)
     if lp then
-        points, from, nextAt = lp, lp - 1, lp + 1
-        bar.count:SetText(ns.T("bond.loyal", { n = ns.Grouped(lp) }))
+        points = lp
+    else
+        bar.spark:SetShown(nextAt ~= nil and points > from)
+        bar:Set(points, from, nextAt or math.max(points, 1), tier) -- (a rise to these points goes on)
     end
-    bar:Set(points, from, nextAt or math.max(points, 1), tier) -- (a rise to these points goes on)
     ns.BondBar.Tint(bar.medal, level, tier)
     local last = self.points
     self.points = points

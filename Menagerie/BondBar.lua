@@ -102,6 +102,22 @@ function BondBar.Dress(b, s)
     b.spark:SetPoint("CENTER", b:GetStatusBarTexture(), "RIGHT", 0, 0)
 end
 
+-- The top level, your own (lp: its loyalty points; nil: the plain bar back). Until 2026-12-06 the bar's frame
+-- and fill went and the points floated alone in its place (the user: "looks clumsy, and I have no idea what it
+-- represents"): now the bar stays, full and gold (nothing left to reach), the points on it, counting on.
+function BondBar.Loyal(b, lp)
+    local fill = b:GetStatusBarTexture()
+    if fill then fill:SetAlpha(1) end
+    b.bg:Show(); b.edge:Show()
+    b.count:SetShown(lp and true or false)
+    local e = lp and ns.Scenes.GOLD or BondBar.EDGE
+    b.edge:SetColorTexture(e[1], e[2], e[3], lp and 0.8 or e[4])
+    if not lp then return end
+    b.spark:Hide()
+    b.count:SetText(ns.T("bond.loyal", { n = ns.Grouped(lp) }))
+    b:Set(lp, 0, math.max(lp, 1), ns.Scenes.GOLD)
+end
+
 -- The medallion (m.glow with its pulse, m.disc, m.ring, m.num, m.star), on parent; size and place it there.
 function BondBar.Medal(parent, s, font)
     s = s or 1
