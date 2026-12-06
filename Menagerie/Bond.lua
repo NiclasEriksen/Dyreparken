@@ -163,6 +163,7 @@ function Bond:Add(points, key)
     ns.Log("Bond", "%s +%d -> %d (level %d)", key, points, p, level)
     -- Each gain, for the card to show as it next sees this pet (BondTrack: the numbers
     -- rising from the bar). At most GAINS_KEPT; older ones are added into the oldest kept.
+    if p > before and not loyal then ns.Bus:Fire("BOND_GAINED", key, p - before, "bond") end
     if p > before and not loyal then
         local all = ns.DB.char.bondGains
         local list = all[key] or {}
@@ -245,6 +246,7 @@ function Bond:AddLoyalty(points, key, base)
     list[#list + 1] = points
     while #list > self.GAINS_KEPT do list[2] = list[1] + list[2]; table.remove(list, 1) end
     ns.Log("Bond", "%s loyalty +%d -> %d", key, points, lp)
+    ns.Bus:Fire("BOND_GAINED", key, points, "loyal")
     ns.Bus:Fire("BOND", key)
     return lp
 end

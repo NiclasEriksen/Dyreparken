@@ -292,6 +292,7 @@ function Story:Text(key, e, first)
     if k == "ach" then vars.name = ns.Achievements and ns.Achievements:Name(v) or tostring(v); return ns.T("story.ach", vars) end
     if k == "egg" then vars.line = v; return ns.T("story.egg", vars) end
     if k == "feat" then vars.what = v; return ns.T("story.feat", vars) end
+    if k == "letter" then return ns.T("story.letter", vars) end -- (its text: the Brev tab, Letter.lua)
     return k
 end
 

@@ -45,6 +45,7 @@ Card.ORDER = {
     "rotate",  -- Blizzard's turn buttons and title row moved out of the way (JournalUI)
     "cuddle",  -- a click on the pet (Cuddle.lua: needs the model "rotate" found)
     "actions", -- Adopter / Gi slipp, Kallenavn (CardActions.lua)
+    "letter",  -- the week's letter, written as your adopted pet's card shows (Letter.lua: nothing on the card)
 }
 local byId = {}
 

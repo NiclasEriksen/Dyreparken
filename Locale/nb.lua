@@ -155,6 +155,7 @@ L["about.tab.story"] = "Historie"
 L["about.tab.personality"] = "Personlighet"
 L["about.tab.bonds"] = "Bånd"
 L["about.tab.herd"] = "Flokk"                                -- all your pets' moments with you, interleaved
+L["about.tab.letters"] = "Brev"                               -- the weekly letters (Letter.lua)
 L["about.herd.head"] = "Sammen med deg"
 L["about.turnus.head"] = "Turnus"
 L["about.turnus.none"] = "Velg {min} til {max} dyr med den lille turnusknappen på kortene deres, så bytter de på å være med deg."
@@ -214,6 +215,7 @@ L["story.first.play"] = "Første lekedate: med {owner} sin {friend}"
 L["story.ach"] = "Var med da du fikk {name}"
 L["story.egg"] = "«{line}»"
 L["story.feat"] = "Milepæl sammen med {who}: {what}"
+L["story.letter"] = "{pet} skrev et brev til deg (les det under Brev)"
 
 -- Remembering, once a week (Recall.lua, the review of 2026-11-28 C9): {pet}, {n} the days since; first.boss and
 -- first.place {what}, first.play {friend} ({owner}), level {level}.
@@ -2936,3 +2938,50 @@ ns.AchTexts = {
     ["guild:family:pirate"] = { name = "Den Sorte Dame", desc = "Hvert piratdyr blir tatt vare på i guilden.",
         flavor = "Hvert eneste piratdyr har fått sitt eget hjem i {guild}! Hiv og hoi! {name}" },
 }
+
+------------------------------------------------------------------------------
+-- Ukesbrevet, the weekly letter (Letter.lua, 2026-12-06): first person, the pet writing. {owner} your first name,
+-- {n} how many, {activity} what it liked best.
+------------------------------------------------------------------------------
+L["letter.came"] = "{pet} har skrevet et brev til deg om uka som gikk! Det ligger i boka på kortet."
+L["letter.head"] = "Brev, {date}"
+L["letter.none"] = "{pet} har ikke skrevet noen brev ennå. Det skriver ett hver søndag kveld."
+L["letter.sign"] = "Hilsen {pet}"
+L["letter.open.1"] = "Kjære {owner},"
+L["letter.open.2"] = "Hei {owner}!"
+L["letter.open.3"] = "Til {owner}, fra meg."
+L["letter.places.1"] = "Denne uka så vi {n} nye steder sammen. Jeg husker alle."
+L["letter.places.2"] = "Vi var på {n} steder jeg aldri hadde sett før!"
+L["letter.places.one.1"] = "Vi fant et nytt sted denne uka. Jeg likte det."
+L["letter.bosses.1"] = "Jeg så {n} bosser falle. Du var modig."
+L["letter.bosses.2"] = "{n} bosser! Jeg holdt meg bak deg, men jeg så alt."
+L["letter.bosses.one.1"] = "Jeg så en boss falle. Den var stor."
+L["letter.plays.1"] = "Jeg lekte med {n} andre dyr. Noen av dem var nesten like fine som meg."
+L["letter.plays.one.1"] = "Jeg fikk en ny lekekamerat denne uka."
+L["letter.wishes.1"] = "{n} av ønskene mine gikk i oppfyllelse. Takk!"
+L["letter.wishes.one.1"] = "Et av ønskene mine gikk i oppfyllelse. Det glemmer jeg ikke."
+L["letter.points.1"] = "Båndet vårt vokste med {n} poeng."
+L["letter.points.one.1"] = "Båndet vårt vokste litt, og det teller."
+L["letter.loyal.1"] = "Du fikk {n} lojalitetspoeng med meg. Jeg teller dem også."
+L["letter.loyal.one.1"] = "Du fikk et lojalitetspoeng med meg. Det første av mange."
+L["letter.best.1"] = "Det beste i hele uka var {activity}."
+L["letter.best.2"] = "Mest av alt likte jeg {activity}. Kan vi gjøre mer av det?"
+L["letter.quiet.1"] = "Vi gjorde ikke så mye denne uka, men det gjør ingenting. Jeg liker bare å være med deg."
+L["letter.quiet.2"] = "Det var en rolig uke. Det er fint med rolige uker også."
+L["letter.voice.1"] = "Jeg gleder meg til neste uke."
+L["letter.voice.2"] = "Jeg er glad det er akkurat deg jeg bor hos."
+L["letter.voice.latsabb.1"] = "Jeg sov mest. Det var en fin uke."
+L["letter.voice.hoppetass.1"] = "Neste uke vil jeg hoppe enda høyere."
+L["letter.voice.kosete.1"] = "Jeg vil gjerne ha mer kos neste uke. Og uka etter."
+L["letter.voice.kjaelen.1"] = "Du klør meg på det beste stedet. Bare så du vet det."
+L["letter.voice.eventyrlysten.1"] = "Hvor skal vi neste uke? Jeg er klar."
+L["letter.voice.oppdager.1"] = "Det finnes sikkert et sted vi ikke har sett ennå. Jeg leter allerede."
+L["letter.voice.glupsk.1"] = "PS: Jeg er sulten."
+L["letter.voice.hjemlengsel.1"] = "Det fineste med hver dag er når vi kommer hjem igjen."
+L["letter.voice.nattugle.1"] = "Jeg skrev dette sent på kvelden. Det er da jeg tenker best."
+L["letter.voice.skoyer.1"] = "Jeg har gjemt noe i bagen din. Du får finne det selv."
+L["letter.voice.sjorover.1"] = "Neste uke vil jeg ha mer gull. Det er bare sånn det er."
+L["letter.voice.einstoing.1"] = "Det var fint med litt fred og ro innimellom."
+L["letter.voice.flokkdyr.1"] = "Kan vi være mer med guilden neste uke? Jeg liker når vi er mange."
+L["letter.voice.pratsom.1"] = "Jeg har mye mer å fortelle, men arket er fullt."
+L["letter.voice.festglad.1"] = "Er det fest snart? Jeg spør bare."

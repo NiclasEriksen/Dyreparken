@@ -89,6 +89,7 @@ Menagerie\Playdate.lua
 Menagerie\Quirks.lua
 Menagerie\Grind.lua
 Menagerie\Recall.lua
+Menagerie\Letter.lua
 Menagerie\Fx.lua
 Menagerie\Feats.lua
 Menagerie\Meter.lua

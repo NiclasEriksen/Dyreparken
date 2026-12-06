@@ -77,6 +77,7 @@
 ---@field Reactions Dyreparken.Reactions Menagerie/Reactions.lua
 ---@field Recall Dyreparken.Recall Menagerie/Recall.lua
 ---@field Registry Dyreparken.Registry Menagerie/Registry.lua
+---@field SavePoint Dyreparken.SavePoint Dev/SavePoint.lua
 ---@field SceneArt any Dev/SceneArt.lua
 ---@field SceneGallery Dyreparken.SceneGallery Dev/SceneGallery.lua
 ---@field Scenes Dyreparken.Scenes Menagerie/Scenes.lua
