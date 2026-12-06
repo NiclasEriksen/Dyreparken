@@ -188,6 +188,7 @@ Decor.TRAITS = {
     jeger = { kind = "paw", n = 4, color = { 0.55, 0.4, 0.3 } },
     handverker = { kind = "gear", n = 2, color = { 0.8, 0.75, 0.6 } },
     diplomat = { kind = "lights", n = 4, color = { 1, 0.85, 0.5 }, icon = "star" },
+    skattejeger = { kind = "lights", n = 5, color = { 0.55, 0.85, 1 }, icon = "star" }, -- (2026-12-06: glints)
 }
 
 -- Every pet's family (Scenes:Families, the first one; else default) has an

@@ -598,7 +598,7 @@ Bond.HOME_LINE = 0.4
 -- Seconds between two activities of a kind that give points (2026-11-22, the content review §3.2, the user: "more
 -- like each minute"): the free ones, a keypress each. The activity still counts (the eggs' jumps, the stats); only
 -- the points wait. Dance, cuddle and the silly emotes are spaced where they're heard (Activity.EMOTE_EVERY).
-Bond.SPACED = { jump = 60, chat = 60 }
+Bond.SPACED = { jump = 60, chat = 60, loot = 120 } -- (loot: a dungeon's greens come in heaps)
 
 -- Back after a while (2026-11-22, the content review §3.3, the user: "you" away, not since you last saw that
 -- pet, so a rotation of pets never brings it): no character of the account played for COMEBACK_DAYS or more,

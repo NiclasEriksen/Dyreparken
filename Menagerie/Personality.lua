@@ -287,6 +287,9 @@ Personality.TRAITS = {
     { id = "jeger", is = { "fighter" }, like = "skin" },
     { id = "handverker", like = "skill" },
     { id = "diplomat", is = { "social" }, like = "rep" },
+    -- 2026-12-06 (the content pass §4, the user): a like that comes by itself at max level, loot in every dungeon.
+    -- The third trait of four species (Data/Unlocks.lua: the rat, a pirate's macaw, two squirrels that hoard).
+    { id = "skattejeger", is = { "adventurous" }, like = "loot" },
 }
 
 -- Where the zone traits feel at home (Data/Zones.lua: climate, high, capital), as sets of GetZoneText's names.

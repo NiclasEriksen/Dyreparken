@@ -700,6 +700,21 @@ function Activity.LootedEpic(text)
         if color and Activity.EPIC_COLORS[color:lower()] then return 1 end
     end
 end
+-- Treasure (Skattejeger, 2026-12-06, the content pass §4): an item of green or better looted, the same lines.
+Activity.LOOT_COLORS = { ["1eff00"] = true, ["0070dd"] = true, a335ee = true, ff8000 = true, e6cc80 = true }
+function Activity.LootedGood(text)
+    text = Plain(text)
+    if type(text) ~= "string" then return nil end
+    for _, global in ipairs({ "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE" }) do
+        local pattern = Activity.FormatPattern(_G[global])
+        local item = pattern and text:match(pattern)
+        local color = item and item:match("^|c%x%x(%x%x%x%x%x%x)")
+        if color and Activity.LOOT_COLORS[color:lower()] then return 1 end
+    end
+end
+Activity:Source({ id = "loot", events = { "CHAT_MSG_LOOT" },
+    available = function() return Activity.FormatPattern(_G.LOOT_ITEM_SELF) ~= nil end,
+    filter = function(_, text) return Activity.LootedGood(text) end })
 Activity:Source({ id = "epic", events = { "CHAT_MSG_LOOT" },
     available = function() return Activity.FormatPattern(_G.LOOT_ITEM_SELF) ~= nil end,
     filter = function(_, text) return Activity.LootedEpic(text) end })

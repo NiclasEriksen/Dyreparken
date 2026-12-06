@@ -86,4 +86,29 @@ return function(test, H)
         ola.ns.Bus:Fire("TREASURE", PANDA, "x"); w:Run(2)
         ok(ola.ns.Achievements:Got("treasure:zones"), "every place's")
     end)
+
+    -- Skattejeger (2026-12-06, the content pass §4): a trait that likes loot of green or better, the third trait of four
+    -- species (Data/Unlocks.lua).
+    test("Skattejeger: a green or better looted is its like; grey and white aren't; once in two minutes", function()
+        local w, ola = H.Setup{ ola = { 5159 } }
+        ola:Slash("adopter panda"); w:Run(5)
+        ola:Traits({ "skattejeger", "glupsk" }, 5159)
+        ola.ns.Bond:Watch()
+        local A = ola.ns.Activity
+        eq(A.LootedGood("You receive loot: |cff1eff00|Hitem:2|h[Green Thing]|h|r."), 1)
+        eq(A.LootedGood("You receive loot: |cff0070dd|Hitem:3|h[Blue Thing]|h|r."), 1)
+        eq(A.LootedGood("You receive loot: |cffffffff|Hitem:4|h[White Thing]|h|r."), nil)
+        eq(A.LootedGood("You receive loot: |cff9d9d9d|Hitem:5|h[Grey Thing]|h|r."), nil)
+        eq(A.LootedGood("Kari receives loot: |cff1eff00|Hitem:2|h[Green Thing]|h|r."), nil, "not yours")
+        local p0 = ola:Points(PANDA)
+        ola:Fire("CHAT_MSG_LOOT", "You receive loot: |cff1eff00|Hitem:2|h[Green Thing]|h|r.")
+        w:RunTimers()
+        ok(ola:Points(PANDA) > p0, "a like's points")
+        local p1 = ola:Points(PANDA)
+        ola:Fire("CHAT_MSG_LOOT", "You receive loot: |cff1eff00|Hitem:2|h[Green Thing]|h|r.")
+        w:RunTimers()
+        eq(ola:Points(PANDA), p1, "the next within two minutes: no more")
+        eq(ola.ns.Personality.ById("skattejeger").like, "loot")
+        for _, sid in ipairs({ 49, 127, 5135, 5154 }) do eq(ola.ns.Personality.MINOR_PINS[sid][3], "skattejeger", sid) end
+    end)
 end

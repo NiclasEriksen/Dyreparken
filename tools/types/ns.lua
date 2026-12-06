@@ -93,6 +93,7 @@
 ---@field Sync Dyreparken.Sync Menagerie/Sync.lua
 ---@field Tooltip Dyreparken.Tooltip Menagerie/Tooltip.lua
 ---@field TraitPins any Data/Traits.lua
+---@field Treasure Dyreparken.Treasure Menagerie/Treasure.lua
 ---@field Try Dyreparken.Try Dev/Try.lua
 ---@field Turnus Dyreparken.Turnus Menagerie/Turnus.lua
 ---@field Unlisted Dyreparken.Unlisted Menagerie/Unlisted.lua

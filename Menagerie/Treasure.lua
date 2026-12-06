@@ -69,6 +69,7 @@ Treasure.ACTS = {
     dance = { "ribbon", I .. "INV_Misc_Ribbon_01" },
     skin = { "leather", I .. "INV_Misc_LeatherScrap_02" },
     gold = { "coin", I .. "INV_Misc_Coin_02" },
+    loot = { "gem", I .. "INV_Misc_Gem_Variety_01" },
 }
 local ICON = {}
 for _, t in pairs(Treasure.ZONES) do ICON[t[1]] = t[2] end

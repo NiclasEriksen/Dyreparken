@@ -81,6 +81,7 @@ Activity.KINDS = {
     { "rested", mark = "moon" },                 -- Well-Rested, a night in a sleeping bag: a wish for cozy pets
     -- For the traits of 2026-11-12 (the user): Sjørøver, Skøyer, Røverdyr, Venneflokk.
     { "gold", icons = { ICON .. "INV_Misc_Coin_02", ICON .. "INV_Misc_Coin_01" } }, -- money looted
+    { "loot", icons = { ICON .. "INV_Box_01", ICON .. "INV_Misc_Bag_10" } }, -- an item of green or better looted (Skattejeger)
     { "fun", icons = { ICON .. "INV_Misc_Toy_10", ICON .. "Spell_Holy_PowerWordShield" } }, -- a silly emote of yours
     { "sneak", wish = false, icons = { ICON .. "Ability_Stealth" } }, -- into stealth (only some can)
     { "meet", icons = { ICON .. "INV_Box_PetCarrier_01", ICON .. "INV_Misc_PetBiscuit_01" } }, -- another player's companion, met
