@@ -134,7 +134,10 @@ function Voyage:Arrived()
     -- (the pet out as we left: the loading screen takes it away, and auto-summon brings it back 3-6 s on, after
     -- this or just before it; 2026-11-21, the log: a zeppelin counted for no pet)
     ns.Activity:Emit(kind, 1, a.zone .. "\31" .. b.zone, a.pet)
-    if kind == "zeppelin" then ns.Activity:Emit("taxi", 1, nil, a.pet) end -- (flying: the flight lovers' and the fearful's)
+    if kind == "zeppelin" then
+        Voyage.zeppelinAt = GetTime() -- (the loading screen comes halfway: aboard a while yet, an egg's)
+        ns.Activity:Emit("taxi", 1, nil, a.pet)
+    end -- (flying: the flight lovers' and the fearful's)
 end
 
 -- Only while something wants the rides (Quirks' eggs, always): the events, on the shared frame.

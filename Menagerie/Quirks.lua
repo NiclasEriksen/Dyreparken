@@ -284,6 +284,23 @@ Quirks.EGGS = {
     { id = "lordagsgodt", on = "*", always = true, chance = 0.5,
         test = function(ctx) return Weekday(ctx.t) == 6 and HasTrait(ctx.key, "helgedyr") and {} end },
     { id = "leet", on = "*", always = true, test = function(ctx) return date("%H%M", ctx.t) == "1337" and {} end },
+    -- Hidden (2026-12-06, the content pass §5): 42 jumps in a row; midnight in Deadwind Pass (once ever); a dance on a
+    -- zeppelin still in the air (the loading screen comes halfway: Voyage.ZEPPELIN_ABOARD s after it); 14 March at
+    -- 03:14 or 15:14.
+    { id = "svaret", delay = "now", on = "jumprow", always = true, watch = false,
+        test = function(ctx) return ctx.extra == 42 and {} or nil end },
+    { id = "pianoet", on = "*", always = true, test = function(ctx)
+        return Hour(ctx.t) == 0 and tonumber(date("%M", ctx.t)) < 30 and not ns.DB.char.eggs.pianoet
+            and ns.Plain(GetZoneText()) == "Deadwind Pass" and {} or nil
+    end },
+    { id = "skydans", delay = "now", on = "dance", always = true, watch = false, test = function()
+        local at = ns.Voyage and ns.Voyage.zeppelinAt
+        return at and GetTime() - at < Quirks.ZEPPELIN_ABOARD and {} or nil
+    end },
+    { id = "pai", on = "*", always = true, test = function(ctx)
+        local hm = date("%m%d%H%M", ctx.t)
+        return (hm == "03140314" or hm == "03141514") and {} or nil
+    end },
     -- Named: your own first name, or a name another pet in the park has.
     { id = "navnebror", on = "name", always = true, test = function(ctx)
         return ns.Lower(ctx.extra) == ns.Lower(ns.PlayerKey():match("^(%S+)")) and {}
@@ -486,10 +503,16 @@ Quirks.EGGS = {
     -- Each a share of days (2026-12-01, the user: "we take a little bit of fall damage all the time and it seems to
     -- mention it constantly"; the shaman's saved counts: the small one on every day since it came, rolled anew at
     -- each fall that hurt): Quirks.FALL_BIG, Quirks.FALL_SMALL, rolled at the day's first fall of the kind.
+    -- Hidden (2026-12-06, the content pass §5): a big fall in Thunder Bluff, its own line, in the big fall's place.
+    { id = "tordenstup", delay = "now", on = "fall", always = true, test = function(ctx)
+        if not Quirks.InThunderBluff() or not (ctx.extra == "high" or ctx.extra == "dead") then return nil end
+        return ctx.extra == "dead" and { _key = "egg.tordenstup.dod" } or {}
+    end },
     { id = "stup", delay = "now", on = "fall", always = true, chance = function() return Quirks.FALL_BIG end, daily = true,
         traits = { "hoppetass", "skybaren", "rampete", "skoyer", "eventyrlysten", "latsabb", "hjemlengsel", "kjaelen",
             "kosete", "trofast" },
         test = function(ctx)
+            if Quirks.InThunderBluff() and (ctx.extra == "dead" or ctx.extra == "high") then return nil end -- (its own)
             if ctx.extra == "dead" then return { _key = "egg.stup.dod" } end
             if ctx.extra ~= "high" then return nil end
             return Quirks.ByNature(ctx)
@@ -580,6 +603,8 @@ Quirks.TROPHY, Quirks.TROPHY_NEW = 0.05, 0.5
 -- A fall's lines, a share of days each (rolled at the day's first): a big one (egg stup), and one that hurt with
 -- no sign it was big (egg stupliten), a mild line now and then (0.35 per fall until 2026-12-01: every day).
 Quirks.FALL_BIG, Quirks.FALL_SMALL = 0.5, 0.15
+Quirks.ZEPPELIN_ABOARD = 90 -- seconds after a zeppelin's loading screen you're still aboard (egg skydans)
+function Quirks.InThunderBluff() return ns.Plain(GetZoneText()) == "Thunder Bluff" end
 Quirks.FALL_QUIET = 600 -- seconds after a big fall (or the end of you) when a small one says nothing
 Quirks.REUNION_DAYS, Quirks.REUNION_CHANCE = 3, 0.35 -- (gjensyn: Monday's pet back on Thursday)
 Quirks.REUNION_LONG, Quirks.REUNION_LEVEL = 14, 3 -- (gjensyn, certain: two weeks apart, a Venn or more)

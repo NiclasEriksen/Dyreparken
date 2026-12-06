@@ -475,7 +475,11 @@ Activity:Source({ id = "hearth", events = { "UNIT_SPELLCAST_SUCCEEDED" }, unit =
     end })
 
 -- Jumping: one "jump" per 10 jumps (a function hook: idle when unwanted).
+-- And a row of them (2026-12-06, an egg): jumps no more than JUMP_ROW_GAP s apart, told as "jumprow" (extra: how
+-- many) once JUMP_ROW_QUIET s pass without one.
+Activity.JUMP_ROW_GAP, Activity.JUMP_ROW_QUIET = 3, 6
 local jumps = 0
+local row, rowAt = 0, nil
 Activity:Source({
     id = "jump",
     available = function() return type(JumpOrAscendStart) == "function" end,
@@ -484,6 +488,16 @@ Activity:Source({
     end,
     filter = function()
         jumps = jumps + 1
+        local now = GetTime()
+        row = (rowAt and now - rowAt <= Activity.JUMP_ROW_GAP) and row + 1 or 1
+        rowAt = now
+        C_Timer.After(Activity.JUMP_ROW_QUIET, function()
+            if rowAt == now and row > 1 then
+                local n = row
+                row, rowAt = 0, nil
+                Activity:Emit("jumprow", 1, n)
+            end
+        end)
         if jumps % 10 == 0 then return 1 end
     end,
 })

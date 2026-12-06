@@ -54,7 +54,7 @@ Verify.HOW = {
     rested = "sleep in a sleeping bag (Well-Rested)", gold = "loot money", fun = "a silly emote (/silly, /chicken)",
     sneak = "go into stealth (rogue, druid, night elf's Shadowmeld)", meet = "hover another player's companion",
     dmgtop = "top damage at a boss kill in a group of 3+", healtop = "top healing at a raid boss kill",
-    kicktop = "most interrupts at a boss kill in a group", fall = "fall hard out of combat",
+    kicktop = "most interrupts at a boss kill in a group", fall = "fall hard out of combat", jumprow = "jump several times in a row, then stand still",
     zeppelin = "ride a zeppelin", boat = "ride a boat",
     rain = "be outdoors when rain starts", snow = "be outdoors when snow starts", sand = "be outdoors when a sandstorm starts",
     feat = "a class quest's reward, learning to ride, or level 60", train = "learn spells at a trainer",

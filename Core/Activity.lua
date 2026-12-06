@@ -89,6 +89,7 @@ Activity.KINDS = {
     { "healtop", wish = false },  -- first in healing (a raid)
     { "kicktop", wish = false },  -- the most interrupts
     { "fall", wish = false },     -- a big fall (most of your health at once, out of combat): only the eggs watch it
+    { "jumprow", wish = false },  -- jumps in a row, then a pause (extra: how many): only the eggs watch it
     -- (likes since 2026-11-19: Skybåren's zeppelins, the pirates' boats; never a wish, a ride can't be had on demand)
     { "zeppelin", wish = false, mark = "cloud" }, -- a zeppelin ride (Menagerie/Voyage.lua; it counts as flying, "taxi", too)
     { "boat", wish = false, mark = "drop" },      -- a boat ride (Menagerie/Voyage.lua); cats mind it

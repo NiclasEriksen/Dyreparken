@@ -280,7 +280,7 @@ frame is off, and the per-character sections say so. Not changed: the pet frame'
 
 ## Suspicious, unconfirmed (from the bug hunts)
 
-- HELLO is handled on any channel (Version.lua); a whisper can trigger a fake "newer version" notice.
+- ~~HELLO is handled on any channel~~ Already GUILD-only (Version.lua and Sync.lua register it for GUILD; checked 2026-12-06).
 - Holidays: `asking` stays true if CALENDAR_UPDATE_EVENT_LIST never comes; the day is filed under the local date.
 - Comm retries only AddonMessageThrottle; other send failures drop a chunk silently.
 - Pet frame: Edit Mode's cancel doesn't undo a move; cardMoves/cardParticles changes don't refresh the frame.

@@ -1646,6 +1646,14 @@ L["egg.stup.kosete.1"] = "{pet} legger seg tett inntil deg til det slutter å gj
 L["egg.stup.kosete.2"] = "{pet} har bestemt at du ikke skal gå noe sted uten det på en stund."
 L["egg.stup.trofast.1"] = "{pet} forlater deg ikke et sekund etter det fallet."
 L["activity.fall"] = "store fall"
+-- Hidden (2026-12-06): a big fall in Thunder Bluff; 42 jumps in a row; midnight in Deadwind Pass; a dance on a
+-- zeppelin in the air; 14 March at 3:14
+L["egg.tordenstup.1"] = "{pet} har alltid lurt på hvor langt det er ned fra Thunder Bluff. Nå vet den det."
+L["egg.tordenstup.dod.1"] = "{pet} synes dere kanskje skal ta heisen neste gang."
+L["egg.svaret.1"] = "{pet} har hoppet 42 ganger på rad og føler at den har forstått noe viktig: svaret til alt."
+L["egg.pianoet.1"] = "{pet} hører noen spille piano i tårnet. Det er ingen der."
+L["egg.skydans.1"] = "{pet} danser med deg høyt over skyene. Goblinen ved roret later som han ikke ser."
+L["egg.pai.1"] = "{pet} vil ha pai. Det er visst dagen for det."
 -- (2026-11-13: drafts, for the user to edit) Back from AFK: the pet frame's pet wakes (egg "vaken").
 L["activity.wake"] = "å våkne når du kommer tilbake"
 L["egg.vaken.1"] = "{pet} gnir søvnen ut av øynene. Var du borte?"
@@ -1747,6 +1755,7 @@ L["activity.guildpet"] = "dyrevenner fra guilden"
 L["activity.playmate"] = "en lekeavtale"
 L["activity.patted"] = "en klapp fra guilden"
 L["activity.misses"] = "bom på rad" -- (eggs only: Quirks' bom and motstand)
+L["activity.jumprow"] = "hopp på rad" -- (eggs only: a hidden one)
 L["activity.resisted"] = "trolldom som prellet av"
 L["activity.wipe"] = "wipes" -- (eggs only: Quirks' wipe)
 L["activity.routed"] = "tap i battlegrounds" -- (eggs only: Quirks' rumpejuling)
