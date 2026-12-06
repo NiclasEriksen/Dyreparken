@@ -658,12 +658,14 @@ tools/test/        harness.lua (the entry point: simulated clients + network; it
   always). A guildmate can type the emote by hand: a point every 5 minutes at most, within the day.
 
 - **Loyalty points** (lojalitetspoeng, 2026-11-19, the user): from your bond's top level (Sjelevenn) on, everything a pet
-  earns with you counts on with no day's limit (the per-activity caps stay), continuing from the bond's points, at
-  the pet's rate (adopted or not): Bond:Loyalty / AddLoyalty / LoyaltyTotal (a character's sum: a leaderboard later).
+  earns with you counts on with no day's limit (the per-activity caps stay), from zero at the top level (2026-12-06,
+  the user: only what's earned above 7 counts, and it's the leaderboard's score; stored from the bond's points,
+  Bond:Loyalty reads them less LEVELS[7]'s start), at the pet's rate (adopted or not): Bond:Loyalty / AddLoyalty / LoyaltyTotal (a character's sum: a leaderboard later).
   The bond's own `p` goes on as before, within the day's 75 and Wire.LifeCap, so nothing changes on the wire: the
   points are kept on this client only (g.loyal[carer][pet]), not sent yet (the user: "not yet"; sending them later
-  is a protocol bump with a sanity cap a day). On the card (your own bond) and the pet frame a counter ("3 484
-  lojalitetspoeng") takes the bar's place, the "+N" still rising; the level's number becomes a gold star at the top,
+  is a protocol bump with a sanity cap a day). On the card (your own bond) and the pet frame the bar stays, full and gold,
+  with "Lojalitet 1 234" on it and "+N i dag" beside it on the card (2026-12-06; the counter alone in its place
+  looked clumsy and said nothing), the "+N" still rising; the level's number becomes a gold star at the top,
   "level 7/7" in the tooltip (a guildmate's pet at the top: the star, its bar).
 
 - **Who owns what, X-Protocol 11** (2026-11-15, the user: "essential for many of the features I have planned"; Menagerie/
