@@ -544,6 +544,20 @@ return function(test, H)
             no(pl.firefly:IsShown()); ok(pl.snow:IsShown()); ok(pl.snow.fall:IsPlaying()); no(pl.lamp:IsShown(), "no lamp by day")
             eq(pl.pen.vertexColor[2], Park.LAWNS.winter[2])
         end
+        -- 2026-12-06, the user: "every snowflake is synchronized and it looks bad". Each cell's flake its own pause
+        -- and speed, picked anew at each fall (the first step the pause, the second the drop).
+        local rhythms = {}
+        for _, pl in ipairs(plots) do
+            local a = { pl.snow.fall:GetAnimations() }
+            ok(not pl.snow.fall.looping, "not one loop for all")
+            rhythms[("%.3f/%.3f"):format(a[1].duration, a[2].duration)] = true
+        end
+        ok(next(rhythms, next(rhythms)), "the cells' flakes don't fall together")
+        local g = plots[1].snow.fall
+        local before = ("%.3f/%.3f"):format(g.anims[1].duration, g.anims[2].duration)
+        g:Finish()
+        ok(g:IsPlaying(), "a flake landed: it falls again")
+        no(("%.3f/%.3f"):format(g.anims[1].duration, g.anims[2].duration) == before, "with a new pause and speed")
         local plays = plots[1].snow.fall.plays
         ola:Type(page.frame.search, "k")
         eq(plots[1].snow.fall.plays, plays, "the snow falls on, not started over")

@@ -654,15 +654,14 @@ function Park.Sky(pl, w)
     else
         pl.firefly.pulse:Stop()
     end
+    pl.snow:SetShown(w.snow)
     if w.snow and not (pl.snowing and pl.snow.fall:IsPlaying()) then
-        pl.snow:ClearAllPoints()
-        pl.snow:SetPoint("TOP", pl, "TOP", math.random(-14, 14), -2)
-        pl.snow.fall:Stop(); pl.snow.fall:Play()
+        pl.snow.fall:Stop(); pl.snow.fall.Again()
     elseif not w.snow then
         pl.snow.fall:Stop()
     end
     pl.snowing = w.snow
-    pl.snow:SetShown(w.snow)    pl.lamp:SetShown(w.night and pl.piece == "bench") -- (its lamp lit from dusk on)
+    pl.lamp:SetShown(w.night and pl.piece == "bench") -- (its lamp lit from dusk on)
 end
 
 -- The tints: the pointer's family (lit) brighter, a family the filter leaves with nothing fainter.
@@ -933,6 +932,7 @@ function Park.Poke(piece, roll, weather)
 end
 
 Park.FIREFLY_WAIT, Park.SNOW_FALL = { 2, 9 }, 5
+Park.SNOW_WAIT, Park.SNOW_VARY = { 0, 4 }, 0.3 -- (a snowflake's pause before each fall; its speed, give or take)
 
 -- A click on a piece: a hop and its bursts (Park.Poke), and the hidden extra: every piece in the garden
 -- clicked within ALL_WITHIN seconds, and the whole garden goes off at once, every piece's surprise.
@@ -1011,11 +1011,25 @@ function Park.NewPlot()
     pl.snow:SetTexture(ns.Icon("snowflake"))
     pl.snow:SetSize(7, 7)
     pl.snow:SetAlpha(0)
+    -- (2026-12-06, the user: "every snowflake is synchronized and it looks bad": one loop of the same length,
+    -- every cell's begun at the same redraw. Now each fall its own: a pause first (Park.SNOW_WAIT), its own
+    -- speed (Park.SNOW_FALL, give or take Park.SNOW_VARY) and its own spot across the cell.)
     local fall = pl.snow:CreateAnimationGroup()
-    fall:SetLooping("REPEAT")
-    local drop = fall:CreateAnimation("Translation"); drop:SetOffset(0, -(CELL - 8)); drop:SetDuration(Park.SNOW_FALL); drop:SetOrder(1)
-    ns.Anim.Fade(fall, 0, 0.9, Park.SNOW_FALL * 0.25, 1)
-    local melt = ns.Anim.Fade(fall, 0.9, 0, Park.SNOW_FALL * 0.3, 1); melt:SetStartDelay(Park.SNOW_FALL * 0.7)
+    local wait = fall:CreateAnimation("Alpha"); wait:SetFromAlpha(0); wait:SetToAlpha(0); wait:SetOrder(1)
+    local drop = fall:CreateAnimation("Translation"); drop:SetOffset(0, -(CELL - 8)); drop:SetOrder(2)
+    local appear = ns.Anim.Fade(fall, 0, 0.9, 1, 2)
+    local melt = ns.Anim.Fade(fall, 0.9, 0, 1, 2)
+    local snow = pl.snow
+    function fall.Again()
+        local secs = Park.SNOW_FALL * (1 + (math.random() * 2 - 1) * Park.SNOW_VARY)
+        wait:SetDuration(Park.SNOW_WAIT[1] + math.random() * (Park.SNOW_WAIT[2] - Park.SNOW_WAIT[1]))
+        drop:SetDuration(secs); appear:SetDuration(secs * 0.25)
+        melt:SetDuration(secs * 0.3); melt:SetStartDelay(secs * 0.7)
+        snow:ClearAllPoints()
+        snow:SetPoint("TOP", pl, "TOP", math.random(-14, 14), -2)
+        fall:Play()
+    end
+    fall:SetScript("OnFinished", function() if snow:IsShown() then fall.Again() end end)
     pl.snow.fall = fall
     pl:SetScript("OnClick", function(self) Park:PokePlot(self) end)
     plots[#plots + 1] = pl
