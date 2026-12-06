@@ -371,9 +371,15 @@ end
 -- only meet in a race, within moments; later writes of a claim (OwnForged's) keep its pet and date, which we
 -- know already. Judged against what we hold, so it can differ between clients for a moment (one that hadn't the
 -- holder's record yet); only forgeries are refused, so no protocol bump (as 2026-11-10's rules).
+-- A claim we held for this owner before a newer copy replaced it (this session): its owner sending it again is a
+-- restore, not a backdate (2026-12-06, the sync fuzz's seed 15: a relay's fake of a holder's record made the pet
+-- look free, another member took it, and the holder's own rewrite was refused everywhere as backdated, for good).
+local superseded = {} -- owner -> { k, at }
 local function Backdated(owner, r, cur)
     if not r.k or r.ts - r.at <= Config.CLAIM_RACE then return false end
     if cur and cur.k == r.k and cur.at == r.at then return false end
+    local was = superseded[owner]
+    if was and was.k == r.k and was.at == r.at then return false end
     local holder, hr = Registry:Holder(r.k)
     if not holder or holder == owner then return false end
     return r.at < hr.at or (r.at == hr.at and owner < holder)
@@ -387,7 +393,9 @@ function Registry:MergeRecord(owner, r, from)
     if cur and (cur.ts > r.ts or (cur.ts == r.ts and ClaimLine(cur) >= ClaimLine(r))) then return false end
     if OwnForged(owner, r.ts, from) then
         ns.Log("Registry", "refused a copy of our record from %s, stamped since our login", tostring(from))
-        if cur then self:WriteOwn("claims", nil, { k = cur.k, at = cur.at }, r.ts) end
+        -- Ours, newer than the forgery, so peers drop it: our claim, or none (2026-12-06, the sync fuzz's seed 2: a
+        -- member with no record of their own refused a relayed fake and said nothing, and every peer kept it).
+        self:WriteOwn("claims", nil, cur and { k = cur.k, at = cur.at } or { at = r.at }, r.ts)
         return false
     end
     if Backdated(owner, r, cur) then
@@ -396,6 +404,7 @@ function Registry:MergeRecord(owner, r, from)
         return false
     end
     if not Admit(owner, from) then return Hold("claims", owner, owner, r) end
+    if cur and cur.k and (cur.k ~= r.k or cur.at ~= r.at) then superseded[owner] = { k = cur.k, at = cur.at } end
     g.claims[owner] = Copy(r)
     dirty = true
     if owner == ns.PlayerKey() and from and from ~= owner and cur and cur.k ~= r.k then
