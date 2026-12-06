@@ -114,7 +114,7 @@ return function(test, H)
         -- (the adopted pets of 2026-11-12 kept all their family likes; each trait's like after them since 2026-11-19)
         eq(table.concat((select(2, P:Of("s:51"))), " "), "taxi fish pvp dive guildgroup", "Senegal")
         eq(table.concat((select(2, P:Of("s:39"))), " "), "mine skill dance camp", "Mechanical Squirrel")
-        eq(table.concat((select(2, P:Of("s:5159"))), " "), "herb fish cuddle", "Panda Cub")
+        eq(table.concat((select(2, P:Of("s:5159"))), " "), "herb fish cuddle snow", "Panda Cub (snow a bear's, 2026-12-06)")
         eq(table.concat((select(2, P:Of("s:47"))), " "), "boat taxi chat fun", "Cockatiel: six likes before")
     end)
 
@@ -213,8 +213,9 @@ return function(test, H)
                 if trait ~= "" then ok(P.ById(trait), sid .. ": " .. v .. " (no such trait)") end
             end
         end
-        -- A trait's only while the pet has it: the Panda Cub's Vinterpels is its third, at your bond's level 7.
-        no(P:Of("s:5159").snow, "not before the third trait"); no(P:Dislikes("s:5159").sand)
+        -- A trait's only while the pet has it: the Panda Cub's Vinterpels is its third, at your bond's level 7 (its sand
+        -- dislike; the snow is a bear's own since 2026-12-06, always).
+        ok(P:Of("s:5159").snow, "a bear's snow, before the third trait"); no(P:Dislikes("s:5159").sand)
         P.YourLevel = function() return 7 end
         ok(P:Of("s:5159").snow); ok(P:Dislikes("s:5159").sand)
         ok(P:Of("s:64").rain, "a frog's, always")

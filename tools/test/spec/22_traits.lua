@@ -203,7 +203,7 @@ return function(test, H)
         Chat(ola, "CHAT_MSG_TEXT_EMOTE", "You dance with Panda Cub.", ola.env.UnitGUID("player"))
         eq(ola:Points(PANDA), start + 5)
         ok(ola:PrintedLine("activity.dance.flavor", { pet = "Panda Cub" }))
-        eq(P:Line(PANDA), "Dansefot og Kosete · liker herbs, fisking, dansing og kos")
+        eq(P:Line(PANDA), "Dansefot og Kosete · liker herbs, fisking, dansing, kos og snøvær")
         eq(P:Effect(P.ById("kjaelen")), "/pet, /hug eller /cuddle på dyret gir 5 båndpoeng (opptil 25 om dagen), mot 1 ellers.")
         -- Let go, it's still the pet kept out (Hold ute): still watched. Unticked: dropped; the
         -- common activities stay (any pet of yours bonds).

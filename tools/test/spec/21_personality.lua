@@ -41,9 +41,9 @@ return function(test, H)
         Give(ola, "kosete", "nattugle")
         local likes, list, traits = P:Of(PANDA)
         eq(list[1], "herb", "the panda's own: bamboo")
-        eq(table.concat(list, " "), "herb cuddle explore", "and each trait's like (every trait has one since 2026-11-19)")
+        eq(table.concat(list, " "), "herb cuddle explore snow", "and each trait's like (every trait has one since 2026-11-19); a bear's snow")
         eq(traits[1].name, "Klengete"); eq(traits[2].name, "Nattugle")
-        eq(P:Line(PANDA), "Klengete og Nattugle · liker herbs, kos og nye steder")
+        eq(P:Line(PANDA), "Klengete og Nattugle · liker herbs, kos, nye steder og snøvær")
         local cat = { P:Of("s:40") }
         ok(cat[1].fish, "cats like fishing")
         -- One like from the families, not all (2026-11-12): a bird and a dragon, not pinned, gets the first.
@@ -296,16 +296,16 @@ return function(test, H)
         eq(card.personality.text, "", "no words for a known personality")
         local tips = {}
         for _, b in ipairs(card.badges.badges) do if b:IsShown() then tips[#tips + 1] = ola:TipOf(b)[1] end end
-        eq(table.concat(tips, ", "), "Klengete, Reiseglad, Liker herbs, Liker kos, Liker flyturer, "
+        eq(table.concat(tips, ", "), "Klengete, Reiseglad, Liker herbs, Liker kos, Liker flyturer, Liker snøvær, "
             .. "Det er noe Panda Cub ikke liker. Hva kan det være?")
         local tip = ola.env.GameTooltip
         tip:ClearLines()
         ola.ns.JournalList:AddTooltipLines(tip, PANDA)
-        match(table.concat(tip.lines, " / "), "trenger et hjem / Klengete og Reiseglad · liker herbs, kos og flyturer$")
+        match(table.concat(tip.lines, " / "), "trenger et hjem / Klengete og Reiseglad · liker herbs, kos, flyturer og snøvær$")
         ola:Slash("adopter panda")
         tip:ClearLines()
         ola.ns.JournalList:AddTooltipLines(tip, PANDA)
-        match(table.concat(tip.lines, " / "), "Flyttet inn hos deg i dag / Bånd: .* / Klengete og Reiseglad · liker herbs, kos og flyturer$")
+        match(table.concat(tip.lines, " / "), "Flyttet inn hos deg i dag / Bånd: .* / Klengete og Reiseglad · liker herbs, kos, flyturer og snøvær$")
         local c = ola.env.PetJournalPetCard
         c.speciesID, c.petID = nil, nil
         ola.env.PetJournal_UpdatePetCard(c)

@@ -61,6 +61,8 @@ return function(test, H)
     test("a dislike doesn't stop the eggs: a wolf that minds naps still has its fifth nap's", function()
         local w, ola = Setup()
         ola:Companions{ [40] = { a = true, t = { "wolf" } } }
+        -- (wolves minded naps until 2026-12-06, now the hearth: the table set back to it for this test)
+        ola.ns.Personality.DISLIKE_BY_FAMILY.wolf = { "nap" }
         ok(ola.ns.Personality:Dislikes(CAT).nap, "a wolf minds naps")
         ola:Dice(0.5) -- (the dislike's 35% says no; the nap egg has no chance of its own)
         for _ = 1, 4 do ola.ns.Activity:Emit("nap") end

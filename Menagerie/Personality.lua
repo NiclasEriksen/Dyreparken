@@ -148,7 +148,7 @@ Personality.BY_SPECIES = {
 Personality.DISLIKE_BY_FAMILY = {
     cat = { "dive", "boat" }, bird = { "pvp" }, owl = { "chat" }, farm = { "taxi" }, rabbit = { "boss" }, frog = { "taxi" },
     snake = { "jump" }, mechanical = { "dive" }, dragon = { "dive" }, pirate = { "hearth" }, bug = { "jump" },
-    rodent = { "taxi" }, wolf = { "nap" }, plant = { "hearth" }, festive = { "pvp" }, demon = { "cuddle" },
+    rodent = { "taxi" }, wolf = { "hearth" }, plant = { "hearth" }, festive = { "pvp" }, demon = { "cuddle" }, -- (wolf: naps until 2026-12-06: a wolf would rather roam)
     ooze = { "jump" }, spirit = { "dive" }, bear = { "boss" }, reptile = { "taxi" }, murloc = { "taxi" },
 }
 
@@ -159,10 +159,11 @@ Personality.DISLIKE_BY_FAMILY = {
 -- reshuffled. A pet without the room still has its say: Quirks' weather eggs (regn, snofall, sandstorm) by its
 -- nature, which keep quiet for a pet that likes or dislikes that weather (its own like or dislike line speaks).
 Personality.WEATHER = {
+    -- (2026-12-06, the content pass §4: bears like snow; machines mind the rain, rust; snakes the snow, as reptiles)
     likes = { traits = { vannhund = { "rain" }, vinterpels = { "snow" } },
-        families = { frog = { "rain" }, murloc = { "rain" }, reptile = { "sand" }, snake = { "sand" } } },
+        families = { frog = { "rain" }, murloc = { "rain" }, reptile = { "sand" }, snake = { "sand" }, bear = { "snow" } } },
     dislikes = { traits = { solelsker = { "rain", "snow" }, vinterpels = { "sand" } },
-        families = { cat = { "rain" }, reptile = { "snow" } } },
+        families = { cat = { "rain" }, reptile = { "snow" }, mechanical = { "rain" }, snake = { "snow" } } },
 }
 Personality.MAX_LIKES, Personality.MAX_DISLIKES = 6, 3
 -- { act, trait id or nil (a family's) }, in order: the traits' first, then the families'.
