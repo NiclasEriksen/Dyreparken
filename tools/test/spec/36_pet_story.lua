@@ -116,6 +116,13 @@ return function(test, H)
         local titles = {}
         for _, b in ipairs(p.tabs) do titles[#titles + 1] = b.text.text end
         eq(table.concat(titles, " "), "Historie Personlighet Bånd Flokk Brev Skatter")
+        -- Within the panel (2026-12-06, the user: Brev and Skatter ran past its edge): in rows, the content below.
+        for _, b in ipairs(p.tabs) do
+            local at = b.points[1]
+            ok(at[4] + b.size[1] <= S.WIDTH - 12, b.text.text .. " ends inside the panel")
+        end
+        ok(p.tabRows >= 2, "two rows")
+        eq(p.tabs[#p.tabs].row, p.tabRows - 1)
         ok(p.tabs[1].line:IsShown(), "the story first"); no(p.tabs[2].line:IsShown())
         ok(p.pages.story:IsShown())
         p.tabs[2]:Click()

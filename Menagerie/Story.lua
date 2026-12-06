@@ -383,6 +383,7 @@ end
 -- Like the Collections window itself (2026-11-10, the user: a plain dark box didn't
 -- match): Blizzard's ButtonFrameTemplate without its portrait, the content in an
 -- inset. Without the template (older clients), a plain frame of our own.
+Story.TAB_ROW = 22 -- a row of tabs' height
 function Story:BuildPanel()
     local host = ns.SidePage:Host()
     local template = ns.SidePage.Template("ButtonFrameTemplate")
@@ -434,17 +435,20 @@ function Story:BuildPanel()
     f.scroll:SetScrollChild(f.child)
     f.rows = {}
     f.pages = { story = f.child } -- (each tab's own scroll child, made when first shown)
-    -- The tabs, under the title: plain words, the chosen one bright with a gold line under it.
+    -- The tabs, under the title: plain words, the chosen one bright with a gold line under it. In rows of what fits
+    -- (2026-12-06, the user: with Brev and Skatter they ran past the panel's edge), the content below the last.
     f.tabs = {}
-    local x = 12
+    local x, row = 12, 0
     for _, t in ipairs(self.TABS) do
         local b = CreateFrame("Button", nil, f)
         b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         b.text:SetPoint("CENTER")
         b.text:SetText(t.title)
         local w = (b.text:GetStringWidth() or 40) + 16
+        if x > 12 and x + w > self.WIDTH - 12 then x, row = 12, row + 1 end
         b:SetSize(w, 22)
-        b:SetPoint("TOPLEFT", f, "TOPLEFT", x, -30)
+        b:SetPoint("TOPLEFT", f, "TOPLEFT", x, -30 - row * Story.TAB_ROW)
+        b.row = row
         b.line = b:CreateTexture(nil, "ARTWORK")
         b.line:SetColorTexture(1, 0.82, 0, 0.9)
         b.line:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 4, 0)
@@ -458,6 +462,8 @@ function Story:BuildPanel()
         f.tabs[#f.tabs + 1] = b
         x = x + w + 2
     end
+    f.tabRows = row + 1
+    inset:SetPoint("TOPLEFT", f, "TOPLEFT", 4, -60 - row * Story.TAB_ROW)
     -- Only beside the pets: another tab of the window, or the window closing, closes it.
     if PetJournal then PetJournal:HookScript("OnHide", function() Story:Close() end) end
     host:HookScript("OnHide", function() Story:Close() end)
