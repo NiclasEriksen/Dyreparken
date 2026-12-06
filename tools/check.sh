@@ -22,6 +22,12 @@ cd "$(dirname "$0")/.."
 fail=0
 toc=Dyreparken.toc
 
+# The release notes (2026-12-07: v0.11.0 went out with its summary inside a comment line, so GitHub hid the whole
+# changelog): every "<!--" in COMMIT.md closes on its own line.
+if [ -f COMMIT.md ] && grep -n '<!--' COMMIT.md | grep -v -- '-->' | sed 's/^/NOTES: COMMIT.md: a comment that never closes: /' | grep .; then
+    fail=1
+fi
+
 mapfile -t listed < <(grep -vE '^\s*(#|$)' "$toc" | tr -d '\r' | sed 's#\\#/#g')
 for f in "${listed[@]}"; do
     [[ -f "$f" ]] || { echo "TOC: missing file $f"; fail=1; }
