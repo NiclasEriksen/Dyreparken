@@ -136,7 +136,7 @@ function Voyage:Arrived()
     ns.Activity:Emit(kind, 1, a.zone .. "\31" .. b.zone, a.pet)
     if kind == "zeppelin" then
         Voyage.zeppelinAt = GetTime() -- (the loading screen comes halfway: aboard a while yet, an egg's)
-        ns.Activity:Emit("taxi", 1, nil, a.pet)
+        ns.Activity:Emit("taxi", 1, "zeppelin", a.pet)
     end -- (flying: the flight lovers' and the fearful's)
 end
 

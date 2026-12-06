@@ -94,10 +94,31 @@ function Moments:Left(budget, egg)
     return at and math.max(0, at + self:Every(budget, egg) - ns.Now()) or 0
 end
 
+-- The day's own lines, not a reaction to anything (`ambient`: the day's eggs, a recalled moment): spread out
+-- (2026-12-07, the user: past midnight the day's line, an egg, a memory, the wish and two flight lines came in four
+-- minutes, "annoying and artificial"). The first AMBIENT_FIRST s on at the soonest, each AMBIENT_GAP s after the
+-- last; waiting, they hold nothing else back (not on the way until their time comes). A /reload loses one waiting:
+-- what it would spend is spent as it's said.
+Moments.AMBIENT_FIRST, Moments.AMBIENT_GAP = 180, 900
+local ambientAt -- GetTime() of the last ambient line's slot
+function Moments.AmbientSlot()
+    local now = GetTime()
+    local slot = now + Moments.AMBIENT_FIRST
+    if ambientAt and ambientAt + Moments.AMBIENT_GAP > slot then slot = ambientAt + Moments.AMBIENT_GAP end
+    ambientAt = slot
+    return slot - now
+end
+
 -- Say text for key after a delay. m: { text, key, why (for the log), id (Queued's), delay (a DELAY name),
 -- budget (spent as it's said; nil for a rare one), bubble (the pet frame's: say, dislike...), afterFight,
--- said = fn() }.
+-- ambient (the day's own: spread out, above), said = fn() }.
 function Moments:Say(m)
+    if m.ambient then
+        local wait = Moments.AmbientSlot()
+        ns.Log("Moments", "%s: the day's own, in %d s", tostring(m.why), wait)
+        m.ambient = nil
+        return C_Timer.After(wait, function() Moments:Say(m) end)
+    end
     -- (a delay name we lack waits as an egg's: a throw here would leave the slot taken all session)
     local span = self.DELAY[m.delay or "egg"] or self.DELAY.egg
     onTheWay, why = onTheWay + 1, m.why

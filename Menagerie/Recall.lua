@@ -59,9 +59,10 @@ function Recall:Visit(key)
     m.vars.pet = ns.Registry:NameOf(key)
     local text = ns.PickLine("recall." .. m.k, m.vars)
     if not text then return end
-    char.recall[key] = { at = now, id = m.id }
+    -- (spread out with the day's other own lines, Moments' ambient; what it spends, spent as it's said)
     local function Say()
-        ns.Moments:Say({ text = text, key = key, why = "recall " .. m.k, id = "recall", delay = "day" })
+        ns.Moments:Say({ text = text, key = key, why = "recall " .. m.k, id = "recall", delay = "day", ambient = true,
+            said = function() char.recall[key] = { at = ns.Now(), id = m.id } end })
     end
     if ns.Moments:Pending() then ns.Moments:Later("recall", Say) else Say() end
 end

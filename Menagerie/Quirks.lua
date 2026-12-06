@@ -65,9 +65,9 @@ function Quirks:Ready(egg) return ns.Moments:Ready("quirk", egg) end
 -- a rare egg's (2026-11-15, the user: as a rare reaction, it no longer holds back the day's common eggs).
 -- said(): saves what it used up, and what follows the line. On the pet frame a dislike its own way, an egg
 -- a plain remark.
-function Quirks:Say(text, why, kind, said, delay, key, bubble, rare)
+function Quirks:Say(text, why, kind, said, delay, key, bubble, rare, ambient)
     ns.Moments:Say({ text = text, key = key, why = why, delay = delay or kind, budget = not rare and "quirk" or nil,
-        said = said, bubble = bubble or (kind == "dislike" and "dislike" or "say") })
+        said = said, bubble = bubble or (kind == "dislike" and "dislike" or "say"), ambient = ambient })
 end
 
 ------------------------------------------------------------------------------
@@ -685,7 +685,7 @@ function Quirks:Egg(on, key, extra, seen)
                     if e.move then ns.Moves:Owe(key, e.move) end -- (on its card, once: playing dead)
                     if got.n == 1 then ns.Bus:Fire("EGG_FOUND", e.id) end
                     if cheer and ns.Moves then ns.Moves:Cheer(key) end -- (on its card and the pet frame)
-                end, e.delay or (e.on == "day" and "day" or nil), key, e.bubble, e.always)
+                end, e.delay or (e.on == "day" and "day" or nil), key, e.bubble, e.always, e.on == "day")
                 any = true
             end
         end
@@ -715,7 +715,9 @@ function Quirks:OnActivity(id, key, extra)
     -- still has its fifth nap's egg. The dislike speaks first; the hour it takes holds back the
     -- common eggs, not the `always` ones.
     local dislike = ns.Personality:Dislikes(key)[id]
-    if dislike then self:Dislike(key, id, dislike == "minor") end
+    -- (a zeppelin counts as a flight too, but the fear of it is the zeppelin's egg to say: luftskip.redd; 2026-12-07,
+    -- the user: one ride, two lines a minute apart)
+    if dislike and not (id == "taxi" and extra == "zeppelin") then self:Dislike(key, id, dislike == "minor") end
     self:Egg(id, key, extra)
 end
 

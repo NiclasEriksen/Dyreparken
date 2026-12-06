@@ -182,6 +182,8 @@ function Client:Login()
     -- day brings, not the wait for it (Activity:CheckDay). { realVisit = true } keeps the shipped wait.
     if not self.realVisit then self.ns.Config.VISIT_AFTER = 0 end
     for _, fn in ipairs(self.fixtures) do fn(self.ns, self) end
+    -- (the day's own lines spread out, Moments' ambient: at once in tests unless one asks, c.ambientReal)
+    if self.ns.Moments and not self.ambientReal then self.ns.Moments.AMBIENT_FIRST, self.ns.Moments.AMBIENT_GAP = 0, 0 end
     self:Fire("ADDON_LOADED", ADDON)
     self:Fire("PLAYER_LOGIN")
     self:Fire("PLAYER_ENTERING_WORLD", true, false)
