@@ -253,10 +253,19 @@ for _, e in ipairs(Activity.AUCTION_EVENTS) do
     if e == "CHAT_MSG_SYSTEM" or not valid or valid(e) then auctionEvents[#auctionEvents + 1] = e end
 end
 local lastSold
+-- (the client's own words, else the enUS ones: a client without the global was deaf to sales, 2026-12-07)
+Activity.AUCTION_SOLD_EN = "A buyer has been found for your auction of %s."
+local function SoldPattern() return Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S or Activity.AUCTION_SOLD_EN) end
+local toldGlobal
 Activity:Source({ id = "auction", events = auctionEvents,
-    available = function() return Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S) ~= nil end,
+    start = function()
+        if toldGlobal then return end
+        toldGlobal = true
+        ns.Log("Activity", "auction: listening to %s; ERR_AUCTION_SOLD_S %s", table.concat(auctionEvents, ", "),
+            _G.ERR_AUCTION_SOLD_S and ("%q"):format(_G.ERR_AUCTION_SOLD_S) or "missing (the enUS words instead)")
+    end,
     filter = function(event, a, b)
-        local pattern = Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S)
+        local pattern = SoldPattern()
         local text
         if event == "CHAT_MSG_SYSTEM" then
             text = Plain(a)

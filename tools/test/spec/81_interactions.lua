@@ -92,4 +92,14 @@ return function(test, H)
         w:RunTimers()
         eq((A:Count("auction")), 1, "the same sale in chat too: once")
     end)
+
+    test("a client without ERR_AUCTION_SOLD_S still hears a sale, by the enUS words; what it listens to is logged", function()
+        local w, ola = Setup({ "sjorover", "glupsk" })
+        ola:Dice(0)
+        ola.env.ERR_AUCTION_SOLD_S = nil
+        ola:Fire("CHAT_MSG_SYSTEM", "A buyer has been found for your auction of Wool Cloth.")
+        w:RunTimers()
+        eq((ola.ns.Activity:Count("auction")), 1)
+        ok(ola:Log("auction: listening to CHAT_MSG_SYSTEM")[1])
+    end)
 end
