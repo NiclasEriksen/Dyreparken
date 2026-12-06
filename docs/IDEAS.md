@@ -83,6 +83,10 @@ What it could open, once we know which animations a companion has:
 - (2026-11-10) A forged bond can claim any level once enough days have passed since BOND_EPOCH: LifeCap counts from
   a start date the sender picks. No cheap rule is forgery-proof; a bond only gives cosmetics and nickname rights.
 
+- (2026-12-06) A relayed fake of a holder's record (a newer stamp, another pet) makes the pet look free until the
+  holder rewrites their own. Clients that had the real record take the rewrite (Registry: superseded); one that only
+  ever saw the fake, and took the pet meanwhile, refuses it as backdated, and the guild stays split on that pet
+  (the sync fuzz, seed 15). Needs a rule every client applies alike, e.g. a claim's first-seen stamp in the record.
 - Records and lapses still have no cap on what's stored: SYNC relays them for any owner name, so a member could
   flood made-up owners until honest SYNC parts are over SYNC_MAX_ENTRIES. Names and bonds got per-member caps
   (Registry: Trim); owners can't be capped the same way (one record each). A fix would need a rule every client
