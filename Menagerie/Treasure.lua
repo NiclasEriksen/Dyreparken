@@ -74,7 +74,30 @@ Treasure.ACTS = {
 local ICON = {}
 for _, t in pairs(Treasure.ZONES) do ICON[t[1]] = t[2] end
 for _, t in pairs(Treasure.ACTS) do ICON[t[1]] = t[2] end
-function Treasure.Icon(id) return ICON[id] end
+-- (the names are from memory, 2026-12-07: one the client lacks shows a red question mark; it gets the box instead,
+-- logged once. "/dp probe treasure" lists the missing ones.)
+Treasure.FALLBACK = I .. "INV_Box_01"
+local checked = {}
+function Treasure.Exists(path)
+    if type(GetFileIDFromPath) ~= "function" then return true end
+    return GetFileIDFromPath(path) ~= nil
+end
+function Treasure.Icon(id)
+    local path = ICON[id]
+    if not path then return Treasure.FALLBACK end
+    if checked[path] == nil then
+        checked[path] = Treasure.Exists(path)
+        if not checked[path] then ns.Log("Treasure", "icon missing: %s (%s)", path, id) end
+    end
+    return checked[path] and path or Treasure.FALLBACK
+end
+-- Every treasure whose icon the client lacks: { id, path }.
+function Treasure.Missing()
+    local out = {}
+    for id, path in pairs(ICON) do if not Treasure.Exists(path) then out[#out + 1] = { id, path } end end
+    table.sort(out, function(a, b) return a[1] < b[1] end)
+    return out
+end
 function Treasure.Name(id) return L["treasure." .. id] or id end
 
 local function Store()

@@ -111,4 +111,18 @@ return function(test, H)
         eq(ola.ns.Personality.ById("skattejeger").like, "loot")
         for _, sid in ipairs({ 49, 127, 5135, 5154 }) do eq(ola.ns.Personality.MINOR_PINS[sid][3], "skattejeger", sid) end
     end)
+
+    -- 2026-12-07: the icon names are from memory; one the client lacks gets the box, logged, and the probe lists it.
+    test("an icon the client lacks: the box instead, logged once; /dp probe treasure lists it", function()
+        local w, ola = H.Setup{ ola = { 5159 } }
+        local T = ola.ns.Treasure
+        ola.missingFiles = { [T.ZONES["Feralas"][2]] = true }
+        eq(T.Icon("feralas"), T.FALLBACK)
+        eq(T.Icon("durotar"), T.ZONES["Durotar"][2])
+        eq(#ola:Log("icon missing: .*feralas"), 1)
+        T.Icon("feralas")
+        eq(#ola:Log("icon missing: .*feralas"), 1, "once")
+        ola:Slash("probe treasure")
+        ok(ola:Printed("treasure icons: 1 missing", true)); ok(ola:Printed("feralas:", true))
+    end)
 end

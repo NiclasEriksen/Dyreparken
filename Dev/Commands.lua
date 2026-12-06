@@ -36,6 +36,15 @@ local PROBES = {
     { "sound", function(a) ns.Commands.Sound(a) end, "[species id|set|quiet]" },
     { "verify", function(a) ns.Verify:Command(a) end, "[area [all]|ok <id>|forget <id>|off|reset]" },
     { "watch", function(a) ns.Watch:Command(a) end, "[sit craft group scene pet spot jump|range|status|off|auto <ids|off>]" },
+    -- (2026-12-07) The treasures' icons the client lacks, to chat and the log.
+    { "treasure", function()
+        local miss = ns.Treasure.Missing()
+        ns.Print(("treasure icons: %d missing"):format(#miss))
+        for _, m in ipairs(miss) do
+            ns.Print("  " .. m[1] .. ": " .. m[2])
+            ns.Log("Treasure", "icon missing: %s (%s)", m[2], m[1])
+        end
+    end },
 }
 
 -- /dp probe sound: a pet's own sound (Data/PetSounds.lua), to check by ear: the card's pet (none given), a
