@@ -223,7 +223,7 @@ function Bonds:Celebrate()
         local m = self:Milestone(r.at, now)
         if m then ns.Print(Gold(ns.T("milestone.mine", { pet = ns.Registry:NameOf(key), time = m }))) end
         -- Your own pet is the guild's pet of the day (2026-11-10).
-        if self:PetOfTheDay(now) == key then ns.Print(Gold(ns.T("today.mine", { pet = ns.Registry:NameOf(key) }))) end
+        if self:PetOfTheDay(now) == key then ns.Print(Gold(ns.PickLine("today.mine", { pet = ns.Registry:NameOf(key) }))) end
     end
     self:TellNameUnlock()
 
