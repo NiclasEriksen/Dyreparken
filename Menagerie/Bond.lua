@@ -183,8 +183,10 @@ end
 ------------------------------------------------------------------------------
 -- Loyalty points (lojalitetspoeng, 2026-11-19, the user): from the top level on, everything a pet earns with
 -- you counts on without the day's limit (the per-activity caps stay), as how much time you've spent with it;
--- a character's total is meant for a leaderboard later. They continue from the bond's points as it reached
--- the top. The bond's own points (`p`) go on as before, within the day's limit and the wire's cap
+-- a character's total is meant for a leaderboard later. They count from zero at the top level (2026-12-06, the
+-- user: "the points earned above 7 is what really counts, and what we should use for the eventual leaderboard";
+-- until then they went on from the bond's points, and a new Sjelevenn opened at 2 262). Kept as before, from the
+-- bond's points (g.loyal[carer][key], so nothing to move): read less the top level's start. The bond's own points (`p`) go on as before, within the day's limit and the wire's cap
 -- (Registry.LifeCap), so peers see nothing new: the loyalty points are kept here only (g.loyal[carer]), not
 -- sent yet. At the pet's rate, as every point is.
 ------------------------------------------------------------------------------
@@ -203,11 +205,11 @@ local function LoyalStore(make)
     return t
 end
 
--- Your loyalty points with a pet: nil below the top level.
+-- Your loyalty points with a pet, from zero at the top level: nil below it.
 function Bond:Loyalty(key)
     if not self:Loyal(key) then return nil end
     local t = LoyalStore()
-    return math.max(t and t[key] or 0, ns.Registry:Life(key, ns.PlayerKey()).p)
+    return math.max(t and t[key] or 0, ns.Registry:Life(key, ns.PlayerKey()).p) - LEVELS[#LEVELS][1]
 end
 
 -- Your loyalty points with every pet: the character's total (the leaderboard's, later).
@@ -224,7 +226,7 @@ function Bond:AddLoyalty(points, key, base)
     local lp = points > 0 and (base or self:Loyalty(key))
     if not lp then return nil end
     lp = lp + points
-    LoyalStore(true)[key] = lp
+    LoyalStore(true)[key] = lp + LEVELS[#LEVELS][1] -- (kept from the bond's points: Loyalty reads it less the top)
     local all = ns.DB.char.bondGains
     local list = all[key] or {}
     all[key] = list

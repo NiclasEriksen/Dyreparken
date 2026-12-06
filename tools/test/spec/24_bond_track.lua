@@ -43,7 +43,7 @@ return function(test, H)
         -- no spark; nothing today, nothing beside it.
         ola:SetBond(PANDA, 7000)
         card = ola:SelectPet(5159)
-        ok(b.count:IsShown()); eq(b.count.text, "Lojalitet 7 000")
+        ok(b.count:IsShown()); eq(b.count.text, "Lojalitet 4 750")
         ok(b.bg:IsShown()); no(b.spark:IsShown()); eq(b.next.text, "")
         -- The level preview shows that level's own name and points (it said "Bekjent (level 7)").
         ola:SetBond(PANDA, 30)
