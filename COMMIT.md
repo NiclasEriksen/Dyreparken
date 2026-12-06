@@ -1,17 +1,23 @@
-# Dyreparken v0.10.7
+# Dyreparken v0.11.0
 
-<!-- The changelog players read for v0.10.7 (CurseForge, GitHub). Edit freely: reword, merge, reorder, drop. -->
-<!-- Lines like this one are left out. Commit it before tagging: release.yml uses it for v0.10.7 as written. -->
+<!-- The changelog players read for v0.11.0 (CurseForge, GitHub). Edit freely: reword, merge, reorder, drop. -->
+<!-- Lines like this one are left out. Commit it before tagging: release.yml uses it for v0.11.0 as written. -->
 <!-- Keep secrets out: no egg's or hidden achievement's name (CLAUDE.md, Releasing). -->
-<!-- through a670d86b8410e2fd954a913f7482a618516c4153 -->
+<!-- through 3228e74627dc457d42dd3cf79951f9fde7665d6d -->
 
 _Developed with the help of Claude (Anthropic)._
 
-<!-- Write a very short summary here first (the user, 2026-11-24): one or two sentences, "**In short:** ...". -->
-**In short:** loyalty points now count only what you earn after reaching the top bond level, and they get a proper gold bar. Also fewer fall-damage lines and snow that no longer falls in step.
+<!-- Write a very short summary here first (the user, 2026-11-24): one or two sentences, "**In short:** your pet now writes you a letter every Sunday and brings you small treasures from the places you visit together. Also new: a treasure-hunting trait, reactions to hugs, repair bills and sold auctions, thirty new lines, and loyalty points the guild keeps safe for you.
 
-- Loyalty points count from zero at the top bond level: only what you earn there counts
-- At the top bond level the bar stays, full and gold, with your loyalty points on it (on the pet frame, just the number) and today's beside it on the card
-- Fall damage gets a line on some days, not every time you land hard
-- A pet meeting a faction leader speaks of royalty, not always a king
-- December snow in the Park falls flake by flake, no longer all at once
+- Every Sunday evening your adopted pet writes you a letter about your week together: places, bosses, playdates, wishes and more, in its own voice (read them again on the book's Brev tab)
+- Pets bring you small treasures from the places you visit together, kept in their own chest on the book's Skatter tab, with achievements for collecting them
+- A new trait, Skattejeger, for pets that love it when you loot something fine
+- Pets notice when someone hugs or waves at you, a big repair bill, and an auction sold
+- Bears like snow, machines mind the rain, snakes mind the snow, and wolves would rather roam than hearth
+- Thirty new line variations: boats, zeppelins, campfires, sleeping bags, class reactions and more
+- Five new hidden surprises to find
+- Loyalty points are kept by the guild too, and points lost in a crash come back from guildmates at the next login
+- Turnus hands over again when a pet at the top bond level has had its day
+- The pet frame's tooltip shows today's loyalty points at the top bond level, not 75 of 75
+- The pet's book panel puts its tabs in two rows when they don't fit in one
+- A forged copy of a member's record no longer sticks in the guild's view
