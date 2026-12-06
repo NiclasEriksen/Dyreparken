@@ -78,4 +78,18 @@ return function(test, H)
         ok(ola:Printed("En god handel, kaptein!", true))
         ok(ola:Log("auction %+1 .*Linen Cloth")[1], "the item noted")
     end)
+
+    -- 2026-12-07: a sale in the game counted nothing; the modern auction house tells it with its own notice.
+    test("an auction sold, told by the auction house's notice; told both ways at once, counted once", function()
+        local w, ola = Setup({ "sjorover", "glupsk" })
+        ola:Dice(0)
+        local A = ola.ns.Activity
+        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 3, "A buyer has been found for your auction of Linen Cloth.")
+        w:RunTimers()
+        eq((A:Count("auction")), 1)
+        ok(ola:Log("auction notice AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION")[1], "logged as it came")
+        ola:Fire("CHAT_MSG_SYSTEM", "A buyer has been found for your auction of Linen Cloth.")
+        w:RunTimers()
+        eq((A:Count("auction")), 1, "the same sale in chat too: once")
+    end)
 end

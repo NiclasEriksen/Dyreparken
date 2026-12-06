@@ -242,13 +242,40 @@ Activity:Source({ id = "repair", events = { "MERCHANT_SHOW", "UPDATE_INVENTORY_D
     end })
 
 -- One of your auctions sold (2026-12-06, the content pass §3): ERR_AUCTION_SOLD_S, "A buyer has been found for your
--- auction of %s.", in system chat wherever you are. extra: the item.
-Activity:Source({ id = "auction", events = { "CHAT_MSG_SYSTEM" },
+-- auction of %s.". extra: the item. The modern client's auction house tells it with its own notice
+-- (AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION: notification, text; 2026-12-07, the user sold one and nothing was
+-- counted: no system chat line came), the classic one in system chat: both heard, the events the client has; every
+-- notice logged as it comes, to learn what Forever sends.
+Activity.AUCTION_EVENTS = { "CHAT_MSG_SYSTEM", "AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", "AUCTION_HOUSE_SHOW_NOTIFICATION" }
+local auctionEvents = {}
+for _, e in ipairs(Activity.AUCTION_EVENTS) do
+    local valid = C_EventUtils and C_EventUtils.IsEventValid
+    if e == "CHAT_MSG_SYSTEM" or not valid or valid(e) then auctionEvents[#auctionEvents + 1] = e end
+end
+local lastSold
+Activity:Source({ id = "auction", events = auctionEvents,
     available = function() return Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S) ~= nil end,
-    filter = function(_, text)
-        text = Plain(text)
-        local item = type(text) == "string" and text:match(Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S))
-        if item then return 1, item end
+    filter = function(event, a, b)
+        local pattern = Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S)
+        local text
+        if event == "CHAT_MSG_SYSTEM" then
+            text = Plain(a)
+            -- (any system line about an auction, logged: in case Forever words a sale otherwise)
+            if type(text) == "string" and text:lower():find("auction", 1, true) then ns.Log("Activity", "auction line: %s", text) end
+        else
+            ns.Log("Activity", "auction notice %s: %s / %s", event, tostring(Plain(a)), tostring(Plain(b)))
+            text = Plain(b)
+            local sold = Enum and Enum.AuctionHouseNotification and Enum.AuctionHouseNotification.AuctionSold
+            if type(text) ~= "string" and sold ~= nil and Plain(a) == sold then text = "?" end
+        end
+        if type(text) ~= "string" then return nil end
+        local item = text == "?" and "?" or text:match(pattern)
+        if not item then return nil end
+        -- (the same sale told both ways: once)
+        local now = GetTime()
+        if lastSold and lastSold.item == item and now - lastSold.at < 5 then return nil end
+        lastSold = { item = item, at = now }
+        return 1, item
     end })
 
 -- A fall (2026-11-12, the user: "taking a lot of fall damage should be an event"). Read from health until
