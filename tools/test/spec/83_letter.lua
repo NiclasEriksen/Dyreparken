@@ -1,8 +1,17 @@
 -- Ukesbrevet (Menagerie/Letter.lua, 2026-12-06, the content pass §1): from Sunday evening on, your adopted pet's card
 -- shows a letter about the week: places, bosses, playdates, wishes, points, what it liked best, its own voice.
 return function(test, H)
-    local eq, ok, match = H.eq, H.ok, H.match
+    local eq, ok, no, match = H.eq, H.ok, H.no, H.match
     local PANDA = "s:5159"
+    -- One of a line group's lines is in the letter (vars filled).
+    local function Has(ola, letter, group, vars)
+        vars = vars or {}
+        vars.pet = vars.pet or "Panda Cub"
+        for _, k in ipairs(ola.ns.Lines(group)) do
+            if letter:find(ola.ns.T(k, vars), 1, true) then return true end
+        end
+        return false
+    end
 
     -- A fresh week: Monday 28 September 2026, 10:00 (the harness starts the Monday before).
     local function Setup(traits)
@@ -54,11 +63,11 @@ return function(test, H)
         local letter
         for _, e in ipairs(list) do if e.k == "letter" then letter = e.v end end
         ok(letter, "in its story")
-        match(letter, "^[^\n]*Ola"); match(letter, "Hilsen Panda Cub$")
-        ok(letter:find("2 nye steder", 1, true) or letter:find("på 2 steder", 1, true), letter)
-        ok(letter:find("boss falle", 1, true), letter)
+        match(letter, "^[^\n]*Ola"); match(letter, "Panda Cub[^\n]*$")
+        ok(letter:find("2", 1, true) and letter:lower():find("sted", 1, true), letter)
+        ok(Has(ola, letter, "letter.bosses.one"), letter)
         ok(letter:find("herbs", 1, true), "the best: herbs")
-        ok(letter:find("PS: Jeg er sulten.", 1, true), "Glupsk's voice")
+        ok(Has(ola, letter, "letter.voice.gronnfinger"), "Grønnfinger's voice (its first trait with one)")
         -- The Brev tab opened on it.
         local p = ola.ns.Story.panel
         ok(p and p:IsShown() and ola.ns.Story.tab == "letters")
@@ -77,8 +86,8 @@ return function(test, H)
         ola:OpenJournal(); ola:SelectPet(5159); w:Run(1)
         local letter
         for _, e in ipairs(ola.ns.Story:Of(PANDA)) do if e.k == "letter" then letter = e.v end end
-        ok(letter and (letter:find("rolig uke", 1, true) or letter:find("ikke så mye", 1, true)), tostring(letter))
-        ok(letter:find("Jeg sov mest", 1, true), "Latsabb's voice")
+        ok(letter and Has(ola, letter, "letter.quiet"), tostring(letter))
+        ok(Has(ola, letter, "letter.voice.latsabb"), "Latsabb's voice")
     end)
 
     test("not your adopted pet's card, or a week it wasn't with you: no letter", function()
@@ -112,5 +121,42 @@ return function(test, H)
         k.places, k.bosses, k.plays, k.wishes, k.points, k.loyal, k.liked = 0, 0, 0, 0, 0, 0, {}
         w2:SetDate(2026, 10, 4, 19, 0)
         eq(kari.ns.Letter:Due(PANDA), nil, "nothing seen: no letter")
+    end)
+
+    -- The variety (2026-12-07, docs/letter-suggestions.md): sizes, the biggest four, shuffled, joined, compared,
+    -- a PS from the week, the bond's tone.
+    test("a big week: many-lines for big counts, the four biggest things only; Sjelevenn signs its own way", function()
+        local w, ola, Letter = Setup()
+        ola:SetBond(PANDA, 2300)
+        local t = Letter.Tally(PANDA)
+        t.places, t.bosses, t.plays, t.wishes, t.dungeons, t.quests, t.fish = 40, 30, 1, 1, 12, 2, 1
+        ola:Dice(0.99) -- (no joiners, no PS, no season: the body alone)
+        local text = Letter.Compose(PANDA, t, "20260928")
+        ok(Has(ola, text, "letter.places.many", { n = 40 }), text)
+        ok(Has(ola, text, "letter.bosses.many", { n = 30 }), text)
+        ok(Has(ola, text, "letter.dungeons.many", { n = 12 }), text)
+        no(Has(ola, text, "letter.fish.one"), "the small things left out")
+        ok(Has(ola, text, "letter.sign.high"), "Sjelevenn's sign-off")
+    end)
+
+    test("joiners, a PS from the week, last week compared", function()
+        local w, ola, Letter = Setup()
+        local t = Letter.Tally(PANDA)
+        t.places, t.bosses, t.falls, t.deaths = 3, 2, 1, 2
+        ola:Dice(0) -- (every chance taken)
+        local text = Letter.Compose(PANDA, t, "20260928", { places = 0, bosses = 1, since = 0, liked = {} })
+        ok(Has(ola, text, "letter.more"), "busier than last week: " .. text)
+        ok(Has(ola, text, "letter.ps.death", { n = 2 }) or Has(ola, text, "letter.ps.fall"), "a PS from the week")
+        local joined = false
+        for _, k in ipairs(ola.ns.Lines("letter.join")) do if text:find("\n" .. ola.ns.L[k] .. " ", 1, true) then joined = true end end
+        ok(joined, "a joiner")
+    end)
+
+    test("a tally saved before the new counts came still makes a letter", function()
+        local w, ola, Letter = Setup()
+        ola:Dice(0)
+        local old = { places = 2, bosses = 0, plays = 0, wishes = 0, points = 40, loyal = 0, liked = {}, since = 0 }
+        local text = Letter.Compose(PANDA, old, "20260928", old)
+        ok(text and #text > 0, "written")
     end)
 end
