@@ -50,7 +50,7 @@ local function Tally(key)
     end
     local t = s.weeks[week][key]
     if not t then
-        t = { places = 0, bosses = 0, plays = 0, wishes = 0, points = 0, loyal = 0, liked = {} }
+        t = { places = 0, bosses = 0, plays = 0, wishes = 0, points = 0, loyal = 0, liked = {}, since = ns.Now() }
         s.weeks[week][key] = t
     end
     return t
@@ -76,12 +76,27 @@ local function Best(t)
     return best
 end
 
--- The letter's lines for a pet and its week's tally.
-function Letter.Compose(key, t)
+-- A tally begun this long after its Monday saw only part of the week (2026-12-06, the user's first letter said
+-- "we didn't do much": it counted from the update, the last minutes of a busy Sunday). Its letter says so; with
+-- nothing in it, none is written.
+Letter.PART_AFTER = 86400
+local function Partial(t, week)
+    local y, m, d = week:match("^(%d%d%d%d)(%d%d)(%d%d)$")
+    local monday = time({ year = tonumber(y), month = tonumber(m), day = tonumber(d), hour = 0 })
+    return t.since ~= nil and t.since > monday + Letter.PART_AFTER
+end
+local function Empty(t)
+    return t.places + t.bosses + t.plays + t.wishes + t.points + t.loyal == 0 and next(t.liked or {}) == nil
+end
+
+-- The letter's lines for a pet and its week's tally (week: its Monday, to tell a part of one).
+function Letter.Compose(key, t, week)
     local P = ns.Personality
     local me = ns.PlayerKey():match("^(%S+)") or ns.PlayerKey()
     local pet = ns.Registry:NameOf(key)
     local lines = { ns.PickLine("letter.open", { owner = me, pet = pet }) }
+    local part = week and Partial(t, week)
+    if part then lines[#lines + 1] = ns.T("letter.part", { day = ns.Date(t.since) }) end
     local function Add(k, n) if n and n > 0 then lines[#lines + 1] = ns.PickLine(n == 1 and k .. ".one" or k, { n = n, pet = pet }) end end
     Add("letter.places", t.places)
     Add("letter.bosses", t.bosses)
@@ -90,7 +105,7 @@ function Letter.Compose(key, t)
     if t.loyal > 0 then Add("letter.loyal", t.loyal) else Add("letter.points", t.points) end
     local best = Best(t)
     if best and P.NOUN[best] then lines[#lines + 1] = ns.PickLine("letter.best", { activity = P.NOUN[best], pet = pet }) end
-    if #lines == 1 then lines[#lines + 1] = ns.PickLine("letter.quiet", { pet = pet }) end
+    if #lines == (part and 2 or 1) then lines[#lines + 1] = ns.PickLine("letter.quiet", { pet = pet }) end
     -- Its own voice: the first of its traits with a line, else a general one.
     local voice
     if P:Known(key) then
@@ -111,6 +126,7 @@ function Letter:Due(key)
     if s.sent[key] and s.sent[key] >= week then return nil end
     local tally = s.weeks[week] and s.weeks[week][key]
     if not tally then return nil end -- (a week it wasn't with you: no letter)
+    if Partial(tally, week) and Empty(tally) then return nil end -- (seen only at its end, nothing in it)
     return week, tally
 end
 
@@ -119,7 +135,7 @@ function Letter:Write(key)
     if not week then return false end
     local s = Store()
     s.sent[key] = week
-    local text = Letter.Compose(key, tally)
+    local text = Letter.Compose(key, tally, week)
     ns.Story:Mine(key, "letter", text, week)
     ns.Log("Letter", "%s: the week of %s, %d lines", key, week, select(2, text:gsub("\n", "")) + 1)
     ns.PrintGold(ns.T("letter.came", { pet = ns.Registry:NameOf(key) }))

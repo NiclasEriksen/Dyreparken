@@ -2965,6 +2965,7 @@ L["letter.came"] = "{pet} har skrevet et brev til deg om uka som gikk! Det ligge
 L["letter.head"] = "Brev, {date}"
 L["letter.none"] = "{pet} har ikke skrevet noen brev ennå. Det skriver ett hver søndag kveld."
 L["letter.sign"] = "Hilsen {pet}"
+L["letter.part"] = "Jeg begynte ikke å skrive dagbok før {day}, så dette er bare en bit av uka."
 L["letter.open.1"] = "Kjære {owner},"
 L["letter.open.2"] = "Hei {owner}!"
 L["letter.open.3"] = "Til {owner}, fra meg."

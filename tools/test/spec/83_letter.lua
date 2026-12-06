@@ -94,4 +94,23 @@ return function(test, H)
         kari.ns.DB.char.letter = nil
         eq(kari.ns.Letter:Due(PANDA), nil, "no tally this week: nothing to write")
     end)
+
+    -- 2026-12-06, the user's first letter: "we didn't do much this week", counted from the update on a busy Sunday.
+    test("a week seen only in part: said so; seen only in part with nothing in it: no letter", function()
+        local w, ola = Setup()
+        local t = ola.ns.Letter.Tally(PANDA)
+        t.since = os.time({ year = 2026, month = 10, day = 3, hour = 22 }) -- (Saturday night)
+        t.places, t.points, t.loyal = 3, 0, 0
+        w:SetDate(2026, 10, 4, 19, 0)
+        ola:OpenJournal(); ola:SelectPet(5159); w:Run(1)
+        local letter
+        for _, e in ipairs(ola.ns.Story:Of(PANDA)) do if e.k == "letter" then letter = e.v end end
+        ok(letter and letter:find("bare en bit av uka", 1, true), tostring(letter))
+        local w2, kari = Setup()
+        local k = kari.ns.Letter.Tally(PANDA)
+        k.since = os.time({ year = 2026, month = 10, day = 4, hour = 18 })
+        k.places, k.bosses, k.plays, k.wishes, k.points, k.loyal, k.liked = 0, 0, 0, 0, 0, 0, {}
+        w2:SetDate(2026, 10, 4, 19, 0)
+        eq(kari.ns.Letter:Due(PANDA), nil, "nothing seen: no letter")
+    end)
 end
