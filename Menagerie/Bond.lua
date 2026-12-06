@@ -432,7 +432,13 @@ local function Grant(d, points, key)
         d.loyal = (d.loyal or 0) + points
         local base = Bond:Loyalty(key)
         local share = Grantable(d, points, key)
-        if share > 0 then d.total = d.total + share; Bond:Add(share, key) end
+        if share > 0 then
+            d.total = d.total + share
+            -- (the day's share full: no line of its own at the top (Bonds), but Turnus' next pet takes over; until
+            -- 2026-12-06 it never heard, and a pet at the top kept the Turnus to itself, the user)
+            if d.total >= Bond:DailyMax(key) then ns.Bus:Fire("BOND_FULL", key) end
+            Bond:Add(share, key)
+        end
         return Bond:AddLoyalty(points, key, base)
     end
     local max = Bond:DailyMax(key)

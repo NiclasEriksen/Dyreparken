@@ -83,6 +83,37 @@ return function(test, H)
         eq(ns.Summon:ActiveKey(), CAT)
     end)
 
+    -- 2026-12-06, the user: "doesn't seem to automatically swap Turnus pets anymore", Timon at level 7. At the top the
+    -- points go on as loyalty with no day's limit, and the full day's signal never came: the bond's own share of the
+    -- day filling is still the turn's end.
+    test("a pet at the top level hands over when its day's share fills, with no full-day line of its own", function()
+        local w, ola, T = Setup()
+        local ns = ola.ns
+        ns.DB.char.wish = { done = true, pet = PANDA, day = ns.Today() } -- (no wish's 10 in the count)
+        ola:SetBond(PANDA, 2250 + 10)
+        T:Toggle(PANDA); T:Toggle(KITTEN)
+        ola:Summon(5159); w:Run(2)
+        for _, id in ipairs({ "herb", "fish", "cuddle", "quest", "quest", "quest" }) do
+            for _ = 1, 6 do ns.Activity:Emit(id, 1) end
+            w:RunTimers()
+        end
+        w:Run(2)
+        eq(ns.Summon:ActiveKey(), KITTEN, "the kitten's turn")
+        ok(ola:Printed("Nå er det White Kitten sin tur!", true))
+        eq(ola:CountPrinted("fullt for i dag"), 0)
+        -- Not in the Turnus: no line either (the top level has no full day).
+        local w2, kari = H.Setup{ ola = { 5159, 46 } }
+        kari:Slash("adopter panda"); w2:Run(5)
+        kari.ns.DB.char.wish = { done = true, pet = PANDA, day = kari.ns.Today() }
+        kari:SetBond(PANDA, 2250 + 10)
+        kari:Summon(5159); w2:Run(2)
+        for _, id in ipairs({ "herb", "fish", "cuddle", "quest", "quest", "quest" }) do
+            for _ = 1, 6 do kari.ns.Activity:Emit(id, 1) end
+            w2:RunTimers()
+        end
+        no(kari:Printed("fornøyd for i dag", true)); no(kari:Printed("fullt for i dag", true))
+    end)
+
     test("the day's swap waits for its moment: mounted at midnight, the next pet comes out once you're down", function()
         local w, ola, T = Setup()
         local ns = ola.ns
