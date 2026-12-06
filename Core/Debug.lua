@@ -60,6 +60,7 @@ local function Write(module, fmt, ...)
             local i = (buf.head % ns.Config.DEBUG_RING_SIZE) + 1
             buf.head = i
             buf[i] = first
+            Debug.written = (Debug.written or 0) + 1 -- (lines this session: Dev/SavePoint.lua's count)
             -- (straight to chat: ns.Print would log it again)
             if Debug.echo then DEFAULT_CHAT_FRAME:AddMessage("|cff7fd47fDyreparken:|r |cff999999[" .. module .. "]|r " .. msg) end
         end

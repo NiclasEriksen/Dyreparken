@@ -186,6 +186,7 @@ return function(c, env, S)
     env.SlashCmdList = {}
     env.StaticPopupDialogs = {}
     env.StaticPopup_Show = function(which, ...) c.popup = { which = which, args = { ... } } end
+    env.ReloadUI = function() c.reloadAsked = true end -- (Dev/SavePoint.lua's popup: the test reloads itself)
     -- (the shown dialog of that kind, or nil)
     env.StaticPopup_Visible = function(which) return c.popup and c.popup.which == which and "StaticPopup1" or nil end
     env.ACCEPT, env.CANCEL = "Accept", "Cancel"

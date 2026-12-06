@@ -406,6 +406,18 @@ function Watch:Command(arg)
         self:StopAll()
         return ns.Print("watch: all off (the log has what they saw; /reload to save it)")
     end
+    -- (2026-12-06) Watches that start by themselves at every load (Dev/SavePoint.lua): "auto <ids>", "auto off".
+    if first == "auto" then
+        local db = DyreparkenDebugDB
+        if not db then return ns.Print("watch: no debug store") end
+        local ids = {}
+        for i = 2, #words do
+            if words[i] ~= "off" and not W[words[i]] then return ns.Print("watch: no watch \"" .. words[i] .. "\"") end
+            if words[i] ~= "off" then ids[#ids + 1] = words[i] end
+        end
+        db.autoWatch = #ids > 0 and ids or nil
+        return ns.Print("watch: on by themselves at every load: " .. (#ids > 0 and table.concat(ids, " ") or "none"))
+    end
     if first == "range" then
         Watch.Range("now")
         return ns.Print("watch: range read into the log")
