@@ -440,7 +440,7 @@ L["first.place.shaper.1"] = "{pet} ser på de gamle konsollene. Hvem trykket på
 L["first.place.shaper.2"] = "{pet} speiler seg i en glødende krystall. Den ser helt annerledes ut i grønt."
 L["first.place.shaper.reptile.1"] = "{pet} hilser på dinosaurene. Store slektninger!"
 -- Your faction's leaders, the first time a pet meets each (2026-11-24, the user; batch G)
-L["first.leader.1"] = "{pet} retter seg opp og prøver å se viktig ut. Det er jo en konge her!"
+L["first.leader.1"] = "{pet} retter seg opp og prøver å se viktig ut. Det er jo kongelige her!"
 L["first.leader.2"] = "{pet} gjemmer seg halvveis bak beina dine og titter fram."
 L["first.leader.3"] = "{pet} lurer på om den burde neie. Den prøver. Det ble en liten snubling."
 L["first.leader.thrall.1"] = "{pet} stirrer opp på Thrall. Han er enda større enn i fortellingene!"
