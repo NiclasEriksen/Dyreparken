@@ -115,7 +115,7 @@ return function(test, H)
         local p, S = ola.ns.Story.panel, ola.ns.Story
         local titles = {}
         for _, b in ipairs(p.tabs) do titles[#titles + 1] = b.text.text end
-        eq(table.concat(titles, " "), "Historie Personlighet Bånd Flokk Brev")
+        eq(table.concat(titles, " "), "Historie Personlighet Bånd Flokk Brev Skatter")
         ok(p.tabs[1].line:IsShown(), "the story first"); no(p.tabs[2].line:IsShown())
         ok(p.pages.story:IsShown())
         p.tabs[2]:Click()

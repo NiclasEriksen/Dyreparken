@@ -550,6 +550,7 @@ ns.Bus.EVENTS = {
     -- Quirks and achievements
     DISLIKE_FOUND = "key, activity: a dislike happened for the first time (Quirks)",
     EGG_FOUND = "eggID: an easter egg found for the first time (Quirks)",
+    TREASURE = "key, id: a pet brought you a treasure, new for it (Treasure)",
     ACH = "(none): achievements changed: earned, seen or shared (Achievements)",
 }
 function ns.Bus:On(event, fn)

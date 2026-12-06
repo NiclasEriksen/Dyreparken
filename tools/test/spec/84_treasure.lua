@@ -1,0 +1,89 @@
+-- Skattekisten (Menagerie/Treasure.lua, 2026-12-06, the content pass §1): now and then, after something it likes, the
+-- pet brings a keepsake of the place, or of what you did where it has the place's; each once per pet.
+return function(test, H)
+    local eq, ok, no = H.eq, H.ok, H.no
+    local PANDA = "s:5159"
+
+    local function Setup()
+        local w, ola = H.Setup{ ola = { 5159, 46 }, journal = true }
+        ola:Slash("adopter panda"); w:Run(5)
+        ola:Traits({ "gronnfinger", "glupsk" }, 5159) -- (likes herbs and quests)
+        ola:Dice(0) -- (the day's roll won)
+        ola:QuirksNow()
+        return w, ola, ola.ns.Treasure
+    end
+    local function Herb(w, ola) ola.ns.Activity:Emit("herb", 1); w:RunTimers() end
+
+    test("after a like: the place's keepsake, said and kept; one a day; then what you did, where it has the place's", function()
+        local w, ola, T = Setup()
+        ola.state.zone = "Feralas"
+        Herb(w, ola)
+        ok(T:Of(PANDA).feralas, "Feralas's")
+        eq(T:Of(PANDA).feralas.z, "Feralas")
+        ok(ola:Said("en fjær fra Feralas"), "said")
+        local found
+        for _, e in ipairs(ola.ns.Story:Of(PANDA)) do if e.k == "treasure" then found = e.v end end
+        eq(found, "feralas", "in its story")
+        -- The same day: nothing more.
+        ola.state.zone = "Tanaris"
+        Herb(w, ola)
+        no(T:Of(PANDA).tanaris, "one a day")
+        -- The next day, Feralas again: the place's it has, so the herb's.
+        w:SkipDays(1); ola.state.zone = "Feralas"
+        Herb(w, ola)
+        ok(T:Of(PANDA).clover, "what you did: a four-leaf clover")
+        -- Something it doesn't like: nothing.
+        w:SkipDays(1); ola.state.zone = "Tanaris"
+        ola.ns.Activity:Emit("jump", 1); w:RunTimers()
+        no(T:Of(PANDA).tanaris, "jumping isn't one of its likes")
+        -- The day's roll lost: nothing that day.
+        w:SkipDays(1); ola:Dice(0.99)
+        Herb(w, ola)
+        no(T:Of(PANDA).tanaris, "not today")
+        ok(ola:Log("treasure: today's roll lost")[1])
+    end)
+
+    test("nothing left to bring here: no roll spent", function()
+        local w, ola, T = Setup()
+        ola.state.zone = "Nowhere Special"
+        ola.ns.DB.char.treasures = { [PANDA] = { clover = { at = 1 } } }
+        Herb(w, ola)
+        eq(ola:Log("treasure: today's roll")[1], nil, "nothing to give: the day's roll kept")
+        ola.state.zone = "Ashenvale"
+        Herb(w, ola)
+        ok(T:Of(PANDA).ashenvale)
+    end)
+
+    test("the Skatter tab: this pet's, newest first, with where and when", function()
+        local w, ola = Setup()
+        ola.state.zone = "Durotar"; Herb(w, ola)
+        w:SkipDays(1); ola.state.zone = "Orgrimmar"; Herb(w, ola)
+        ola:OpenJournal(); ola:SelectPet(5159)
+        ola.ns.Story:Show(PANDA, "treasures"); w:Run(1)
+        local page = ola.ns.Story.panel.pages.treasures
+        local texts = {}
+        for _, it in ipairs(page.items or {}) do if it.title:IsShown() then texts[#texts + 1] = it.title.text end end
+        eq(texts[1], "Skatter (2)")
+        eq(texts[2], "en bit av et gammelt banner", "the newest first")
+        eq(texts[3], "en rød stein fra Durotar")
+    end)
+
+    test("achievements: different ones by all your pets together, and every place's", function()
+        local w, ola, T = Setup()
+        local c = ola.ns.DB.char
+        c.treasures = { [PANDA] = {}, ["s:46"] = {} }
+        for _, id in ipairs({ "durotar", "orgrimmar", "mulgore", "feralas" }) do c.treasures[PANDA][id] = { at = 1 } end
+        for _, id in ipairs({ "durotar", "tanaris", "hyjal", "clover", "key" }) do c.treasures["s:46"][id] = { at = 1 } end
+        local n, zones, all = T:Count()
+        eq(n, 8, "different ones: a shared one counts once"); eq(zones, 6)
+        ok(all >= 30)
+        ola.ns.Bus:Fire("TREASURE", PANDA, "x")
+        ok(not ola.ns.Achievements:Got("treasure:10"))
+        c.treasures[PANDA].shell = { at = 99 }; c.treasures[PANDA].map = { at = 99 }
+        ola.ns.Bus:Fire("TREASURE", PANDA, "x"); w:Run(2)
+        ok(ola.ns.Achievements:Got("treasure:10"), "ten")
+        for _, z in pairs(T.ZONES) do c.treasures[PANDA][z[1]] = { at = 1 } end
+        ola.ns.Bus:Fire("TREASURE", PANDA, "x"); w:Run(2)
+        ok(ola.ns.Achievements:Got("treasure:zones"), "every place's")
+    end)
+end

@@ -298,6 +298,11 @@ function Eval.turnusvakt(d)
     local have = t and t.best or 0
     return have >= d.n, math.min(have, d.n), d.n
 end
+function Eval.treasures(d)
+    local n, zones, all = ns.Treasure:Count()
+    if d.zones then return zones >= all, zones, all end
+    return n >= d.n, math.min(n, d.n), d.n
+end
 function Eval.activity(d)
     if not ns.Activity:Available(d.act) then return nil end
     local total, mine = ns.Activity:Count(d.act)
@@ -834,6 +839,7 @@ function Ach:Init()
     ns.Bus:On("BOND", function() Ach:CheckCharSoon("BOND") end)
     ns.Bus:On("DISLIKE_FOUND", function() Ach:Check("DISLIKE_FOUND", "char") end)
     ns.Bus:On("EGG_FOUND", function() Ach:Check("EGG_FOUND", "char") end)
+    ns.Bus:On("TREASURE", function() Ach:Check("TREASURE", "char") end)
     ns.Bus:On("WISH_DONE", function() Ach:Check("WISH_DONE", "char") end)
     -- (2026-11-22: a pat given, Bonds:Pat; a day's visit, Turnusvakt's run: Turnus.lua)
     ns.Bus:On("PAT_GIVEN", function() Ach:CheckCharSoon("PAT_GIVEN") end)

@@ -47,6 +47,7 @@
 ---@field JournalUI Dyreparken.JournalUI Menagerie/JournalUI.lua
 ---@field Kills Dyreparken.Kills Dev/Kills.lua
 ---@field L any Core/Init.lua
+---@field Letter Dyreparken.Letter Menagerie/Letter.lua
 ---@field LiftEditor Dyreparken.LiftEditor Dev/LiftEditor.lua
 ---@field Log any Core/Debug.lua
 ---@field MEDIA any Core/UI.lua

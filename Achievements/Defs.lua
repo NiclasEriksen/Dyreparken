@@ -29,6 +29,8 @@ local ns = select(2, ...)
 --   wishkinds n       wishes of n different kinds come true (char.wishes.kinds)                      (char)
 --   cuddledays n      the card's cuddle for the pet out on n days (char.cuddleDays; not the /cuddle emote)  (char)
 --   turnusvakt n      n days in a row, each with a day's visit from a pet not yet out that run (char.turnusvakt)
+--   treasures n       n different treasures your pets brought you (Treasure.lua, char.treasures); zones = true:
+--                     every place's                                                                  (char)
 --   activity act n    n of an activity (Core/Activity.lua: "boss", "quest", ...); pet = true counts
 --                     only with your adopted companion out. Hidden while the client can't produce it.
 --                                                                    (char)
@@ -111,6 +113,10 @@ ns.AchDefs = {
     { id = "herd:7:3", kind = "herd", level = 7, n = 3, scope = "char", cat = "herd", icon = { "Spell_Holy_PrayerOfSpirit", "Spell_Holy_SealOfSacrifice" } },
     { id = "wholefamily:2", kind = "wholefamily", level = 2, scope = "char", cat = "herd", icon = { "Ability_Hunter_BeastSoothe", CARRIER } },
     { id = "turnusvakt:7", kind = "turnusvakt", n = 7, scope = "char", cat = "herd", icon = { "INV_Misc_PocketWatch_01", "Spell_Holy_BorrowedTime" } },
+    -- The pets' treasures (Treasure.lua, 2026-12-06): different ones, all your pets together; every place's.
+    { id = "treasure:10", kind = "treasures", n = 10, scope = "char", cat = "together", icon = { "INV_Box_01", "INV_Misc_Gem_Pearl_01" } },
+    { id = "treasure:25", kind = "treasures", n = 25, scope = "char", cat = "together", icon = { "INV_Box_02", "INV_Misc_Gem_Diamond_01" } },
+    { id = "treasure:zones", kind = "treasures", zones = true, scope = "char", cat = "together", icon = { "INV_Box_03", "INV_Misc_Map_01" } },
 
     { id = "guild:count:10", kind = "guildcount", n = 10, scope = "guild", cat = "guild",
         icon = { "Achievement_GuildPerk_EverybodysFriend", CARRIER } },

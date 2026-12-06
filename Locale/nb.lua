@@ -156,6 +156,7 @@ L["about.tab.personality"] = "Personlighet"
 L["about.tab.bonds"] = "Bånd"
 L["about.tab.herd"] = "Flokk"                                -- all your pets' moments with you, interleaved
 L["about.tab.letters"] = "Brev"                               -- the weekly letters (Letter.lua)
+L["about.tab.treasures"] = "Skatter"                         -- what the pet brought you (Treasure.lua)
 L["about.herd.head"] = "Sammen med deg"
 L["about.turnus.head"] = "Turnus"
 L["about.turnus.none"] = "Velg {min} til {max} dyr med den lille turnusknappen på kortene deres, så bytter de på å være med deg."
@@ -216,6 +217,7 @@ L["story.ach"] = "Var med da du fikk {name}"
 L["story.egg"] = "«{line}»"
 L["story.feat"] = "Milepæl sammen med {who}: {what}"
 L["story.letter"] = "{pet} skrev et brev til deg (les det under Brev)"
+L["story.treasure"] = "{pet} ga deg {treasure} (se Skatter)"
 
 -- Remembering, once a week (Recall.lua, the review of 2026-11-28 C9): {pet}, {n} the days since; first.boss and
 -- first.place {what}, first.play {friend} ({owner}), level {level}.
@@ -2902,6 +2904,12 @@ ns.AchTexts = {
         flavor = "{player} har tre sjelevenner blant dyrene! {name}" },
     ["wholefamily:2"] = { name = "Hele familien", desc = "Nå Kamerat med hvert dyr i en familie (en med minst 3 dyr).",
         flavor = "{player} er kamerat med en hel dyrefamilie! {name}" },
+    ["treasure:10"] = { name = "Skattesamler", desc = "Få 10 forskjellige skatter fra dyrene dine.",
+        flavor = "{player} har fått 10 forskjellige skatter fra dyrene sine! {name}" },
+    ["treasure:25"] = { name = "Full skattekiste", desc = "Få 25 forskjellige skatter fra dyrene dine.",
+        flavor = "{player} har fått 25 forskjellige skatter fra dyrene sine! Kisten er nesten full. {name}" },
+    ["treasure:zones"] = { name = "Et kart av minner", desc = "Få en skatt fra hvert sted dyrene kan finne en.",
+        flavor = "{player} har fått en skatt fra hvert eneste sted! {name}" },
     ["turnusvakt:7"] = { name = "Turnusvakt", desc = "Ha et nytt dyr ute med deg 7 dager på rad (et dyr som ikke har vært ute før i rekken).",
         flavor = "{player} har hatt et nytt dyr med seg sju dager på rad! {name}" },
     ["dislikes"] = { name = "Kjenner dyret ut og inn", desc = "Finn ut alt dyret ditt liker og ikke liker, også det du lærer når båndet blir sterkere.",
@@ -2985,3 +2993,60 @@ L["letter.voice.einstoing.1"] = "Det var fint med litt fred og ro innimellom."
 L["letter.voice.flokkdyr.1"] = "Kan vi være mer med guilden neste uke? Jeg liker når vi er mange."
 L["letter.voice.pratsom.1"] = "Jeg har mye mer å fortelle, men arket er fullt."
 L["letter.voice.festglad.1"] = "Er det fest snart? Jeg spør bare."
+
+------------------------------------------------------------------------------
+-- Skattekisten, the pet's treasures (Treasure.lua, 2026-12-06): {treasure} its words below, with "en"/"et"
+------------------------------------------------------------------------------
+L["treasure.found.1"] = "{pet} har funnet {treasure} og gir det til deg. Det ligger i skattekisten nå."
+L["treasure.found.2"] = "{pet} kommer bort til deg med {treasure}. Det er til deg!"
+L["treasure.found.3"] = "{pet} legger {treasure} foran deg og ser stolt ut."
+L["treasure.head"] = "Skatter ({n})"
+L["treasure.where"] = "Funnet i {zone}, {date}"
+L["treasure.none"] = "{pet} har ikke funnet noen skatter ennå. Det finner noe en gang iblant, etter noe det liker."
+L["treasure.durotar"] = "en rød stein fra Durotar"
+L["treasure.orgrimmar"] = "en bit av et gammelt banner"
+L["treasure.mulgore"] = "et strå fra slettene i Mulgore"
+L["treasure.thunderbluff"] = "en liten totemfigur"
+L["treasure.barrens"] = "en tørr tornekvist"
+L["treasure.tirisfal"] = "et lite, surt eple"
+L["treasure.undercity"] = "en grønn glassbit"
+L["treasure.silverpine"] = "en sølvgrå kongle"
+L["treasure.elwynn"] = "en blomst fra Elwynn"
+L["treasure.stormwind"] = "en blank kobbermynt"
+L["treasure.westfall"] = "et kornaks"
+L["treasure.redridge"] = "en rød stein fra Redridge"
+L["treasure.duskwood"] = "en svart fjær"
+L["treasure.dunmorogh"] = "en snøball som ikke smelter"
+L["treasure.ironforge"] = "et lite tannhjul"
+L["treasure.wetlands"] = "en mosegrodd stein"
+L["treasure.teldrassil"] = "et sølvblad"
+L["treasure.darnassus"] = "en liten perle"
+L["treasure.darkshore"] = "et skjell fra stranden"
+L["treasure.ashenvale"] = "et agern"
+L["treasure.stranglethorn"] = "en papegøyefjær"
+L["treasure.feralas"] = "en fjær fra Feralas"
+L["treasure.needles"] = "en fjær fra en vindrytter"
+L["treasure.desolace"] = "en gammel perle"
+L["treasure.tanaris"] = "en håndfull fin sand"
+L["treasure.ungoro"] = "en lysende krystall"
+L["treasure.felwood"] = "en sopp som lyser i mørket"
+L["treasure.winterspring"] = "en istapp som ikke smelter"
+L["treasure.moonglade"] = "et blad fra Moonglade"
+L["treasure.azshara"] = "en bit gammel marmor"
+L["treasure.searinggorge"] = "en bit avkjølt lava"
+L["treasure.silithus"] = "en glatt stein fra ørkenen"
+L["treasure.dustwallow"] = "en sivkolbe"
+L["treasure.hyjal"] = "en glatt stein fra Hyjal"
+L["treasure.shell"] = "et skjell fra havet"
+L["treasure.scale"] = "et blankt fiskeskjell"
+L["treasure.clover"] = "et firkløver"
+L["treasure.pebble"] = "en glinsende stein"
+L["treasure.key"] = "en rusten nøkkel"
+L["treasure.tooth"] = "en tann fra en boss"
+L["treasure.map"] = "et kart med et kryss på"
+L["treasure.charcoal"] = "en bit trekull fra bålet"
+L["treasure.feather"] = "en fjær fra flyturen"
+L["treasure.note"] = "en krøllete questlapp"
+L["treasure.ribbon"] = "et bånd fra dansen"
+L["treasure.leather"] = "en liten lærreim"
+L["treasure.coin"] = "en blank mynt"

@@ -109,6 +109,8 @@ local CHAR_DEFAULTS = {
     turnusvakt = nil,          -- { last, n, best, pets = { [petKey] = true } }: days in a row, each a new pet's visit
     -- [Recall]
     recall = nil,              -- [petKey] = { at, id }: the last moment from its story it recalled, and when (once a week)
+    -- [Treasure]
+    treasures = nil,           -- [petKey] = { [id] = { at, z } }: what each pet brought you, and where (Treasure.lua)
     -- [Letter]
     letter = nil,              -- { weeks = { [monday] = { [petKey] = tally } }, sent = { [petKey] = monday } }: the weekly letter
     -- [Activity]

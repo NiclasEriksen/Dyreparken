@@ -90,6 +90,7 @@ Menagerie\Quirks.lua
 Menagerie\Grind.lua
 Menagerie\Recall.lua
 Menagerie\Letter.lua
+Menagerie\Treasure.lua
 Menagerie\Fx.lua
 Menagerie\Feats.lua
 Menagerie\Meter.lua
