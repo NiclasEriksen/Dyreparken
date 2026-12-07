@@ -290,10 +290,11 @@ Activity:Source({ id = "auction", events = auctionEvents,
         local item = not pattern and text or text:match(pattern)
         if not item then return nil end
         item = item:gsub("%s*%(x%d+%)$", "")
-        -- (the same sale told both ways: once)
+        -- (the same sale told both ways, chat and notice: once. Only across the two: four stacks of Runecloth sold
+        -- within 21 s are four notices, one was lost to this, the log 2026-12-07)
         local now = GetTime()
-        if lastSold and lastSold.item == item and now - lastSold.at < 5 then return nil end
-        lastSold = { item = item, at = now }
+        if lastSold and lastSold.item == item and lastSold.event ~= event and now - lastSold.at < 5 then return nil end
+        lastSold = { item = item, at = now, event = event }
         return 1, item
     end })
 

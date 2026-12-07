@@ -108,6 +108,17 @@ return function(test, H)
         no(ola:Log("auction %+1 .*%(x2%)")[1], "without its count")
     end)
 
+    test("two stacks of the same item sold a moment apart: two sales", function()
+        local w, ola = Setup({ "sjorover", "glupsk" })
+        ola:Dice(0)
+        local A = ola.ns.Activity
+        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 4, "Runecloth")
+        w:Run(3)
+        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 4, "Runecloth")
+        w:RunTimers()
+        eq((A:Count("auction")), 2)
+    end)
+
     test("a client without ERR_AUCTION_SOLD_S still hears a sale, by the enUS words; what it listens to is logged", function()
         local w, ola = Setup({ "sjorover", "glupsk" })
         ola:Dice(0)
