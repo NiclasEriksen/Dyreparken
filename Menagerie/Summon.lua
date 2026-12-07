@@ -97,6 +97,12 @@ function Summon:Rotate(key)
     rotateT:After(Summon.ROTATE_AFTER, function() Summon:Check("active") end)
 end
 
+-- This pet was handed over by Turnus today and is still out, waiting for its swap (PetSays keeps it quiet).
+function Summon:Leaving(key)
+    local from = ns.DB.char.swapFrom
+    return from ~= nil and from.key == key and from.day == ns.Today() and self:ActiveKey() ~= key
+end
+
 -- The pet out may be replaced: a choice on its card just now, or Turnus' swap still waiting (above).
 local function MayReplace(outKey, key)
     if swapTo == key then return true end

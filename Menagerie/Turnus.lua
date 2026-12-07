@@ -116,10 +116,24 @@ function Turnus:TakeOver(key)
     local newTurn = nextKey ~= self:Mine() and nextKey or turn
     ns.DB.char.turnusDay = { day = ns.Today(), key = nextKey, turn = newTurn,
         used = newTurn == nextKey or (d and d.day == ns.Today() and d.used) or nil }
-    ns.Summon:Rotate(nextKey)
-    ns.PrintGold(ns.T("turnus.next", { pet = ns.Registry:NameOf(nextKey), old = ns.Registry:NameOf(key) }))
+    local function HandOver()
+        if ns.Summon:ActiveKey() ~= key then return end -- (you chose another pet meanwhile: yours stands)
+        ns.Summon:Rotate(nextKey)
+        ns.PrintGold(ns.T("turnus.next", { pet = ns.Registry:NameOf(nextKey), old = ns.Registry:NameOf(key) }))
+    end
+    -- (after a line just said, or one on its way, the hand-over waits: 2026-12-07, the user picked it from the log,
+    -- a first visit's line and "fornøyd for i dag" in the same second as a zeppelin landed)
+    local recent = ns.saidAt and GetTime() - ns.saidAt < Turnus.HANDOVER_QUIET
+    if recent or ns.Moments:Pending() then
+        ns.Log("Turnus", "hand-over %s -> %s in %d s (a line %s)", key, nextKey, Turnus.HANDOVER_WAIT,
+            recent and "just said" or "on its way")
+        C_Timer.After(Turnus.HANDOVER_WAIT, HandOver)
+    else
+        HandOver()
+    end
     return true
 end
+Turnus.HANDOVER_QUIET, Turnus.HANDOVER_WAIT = 20, 30
 
 -- Turnusvakt (2026-11-22, 0.10.0, the content review §4.4): days in a row, each with a day's visit from a pet not
 -- yet out in that run (any of yours, Turnus or not). A day counts at its first such visit; a day without one

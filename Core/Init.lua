@@ -363,7 +363,15 @@ end
 -- lines that answer something you did or reached, not the random ones chatter is about:
 -- the user, 2026-11-12)
 -- and, with a key and a kind, on the pet frame (PET_SAID: "say", "like", "dislike", "major").
+-- A pet Turnus has said goodbye to, still out until the swap can happen (mounted, flying): quiet (2026-12-07, the
+-- user: a Wild Chicken handed over to the cat and then complained about the flight it was still on). ns.saidAt:
+-- GetTime() of the last line said (Turnus' hand-over waits after one).
 function ns.PetSays(text, key, kind, always)
+    if key and ns.Summon and ns.Summon:Leaving(key) then
+        ns.Log("Chat", "%s (not shown: %s is leaving)", Uncolored(tostring(text)), tostring(key))
+        return
+    end
+    ns.saidAt = GetTime()
     if always or ns.Settings:Chatty() then
         ns.Print("|cffd9b3ff" .. text .. "|r")
     elseif ns.Debug.enabled then
