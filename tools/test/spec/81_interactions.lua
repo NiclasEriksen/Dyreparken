@@ -1,7 +1,7 @@
 -- Three new things the pet reacts to (2026-12-06, the content pass §3, the user ticked them): another player's emote
 -- at you, a big repair bill, an auction sold. Eggs, by nature.
 return function(test, H)
-    local eq, ok = H.eq, H.ok
+    local eq, ok, no = H.eq, H.ok, H.no
 
     local function Setup(traits)
         local w, ola, kari = H.Setup{ ola = { 5159 }, kari = { 46 } }
@@ -84,13 +84,28 @@ return function(test, H)
         local w, ola = Setup({ "sjorover", "glupsk" })
         ola:Dice(0)
         local A = ola.ns.Activity
-        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 3, "A buyer has been found for your auction of Linen Cloth.")
+        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 4, "Linen Cloth")
         w:RunTimers()
         eq((A:Count("auction")), 1)
         ok(ola:Log("auction notice AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION")[1], "logged as it came")
         ola:Fire("CHAT_MSG_SYSTEM", "A buyer has been found for your auction of Linen Cloth.")
         w:RunTimers()
         eq((A:Count("auction")), 1, "the same sale in chat too: once")
+    end)
+
+    -- (Forever's notices, the log 2026-12-07: "4 / Nexus Crystal" sold, "2 / Ironfeather Leggings (x3)" won)
+    test("the notice's kind decides: a won auction is no sale; a stack's count is not part of the item", function()
+        local w, ola = Setup({ "sjorover", "glupsk" })
+        ola:Dice(0)
+        local A = ola.ns.Activity
+        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 2, "Ironfeather Leggings (x3)")
+        w:RunTimers()
+        eq((A:Count("auction")), 0, "won, not sold")
+        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 4, "Nexus Crystal (x2)")
+        w:RunTimers()
+        eq((A:Count("auction")), 1)
+        ok(ola:Log("auction %+1 .*Nexus Crystal")[1], "the item noted")
+        no(ola:Log("auction %+1 .*%(x2%)")[1], "without its count")
     end)
 
     test("a client without ERR_AUCTION_SOLD_S still hears a sale, by the enUS words; what it listens to is logged", function()

@@ -245,7 +245,7 @@ Activity:Source({ id = "repair", events = { "MERCHANT_SHOW", "UPDATE_INVENTORY_D
 -- auction of %s.". extra: the item. The modern client's auction house tells it with its own notice
 -- (AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION: notification, text; 2026-12-07, the user sold one and nothing was
 -- counted: no system chat line came), the classic one in system chat: both heard, the events the client has; every
--- notice logged as it comes, to learn what Forever sends.
+-- notice logged as it comes. The notice carries its kind and the item alone, not the sentence (the log, 2026-12-07).
 Activity.AUCTION_EVENTS = { "CHAT_MSG_SYSTEM", "AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", "AUCTION_HOUSE_SHOW_NOTIFICATION" }
 local auctionEvents = {}
 for _, e in ipairs(Activity.AUCTION_EVENTS) do
@@ -256,6 +256,11 @@ local lastSold
 -- (the client's own words, else the enUS ones: a client without the global was deaf to sales, 2026-12-07)
 Activity.AUCTION_SOLD_EN = "A buyer has been found for your auction of %s."
 local function SoldPattern() return Activity.FormatPattern(_G.ERR_AUCTION_SOLD_S or Activity.AUCTION_SOLD_EN) end
+-- The notice's kind for a sale: Enum.AuctionHouseNotification.AuctionSold, 4 where the client lacks the enum.
+function Activity.AuctionSoldKind()
+    local e = Enum and Enum.AuctionHouseNotification
+    return e and e.AuctionSold or 4
+end
 local toldGlobal
 Activity:Source({ id = "auction", events = auctionEvents,
     start = function()
@@ -274,12 +279,17 @@ Activity:Source({ id = "auction", events = auctionEvents,
         else
             ns.Log("Activity", "auction notice %s: %s / %s", event, tostring(Plain(a)), tostring(Plain(b)))
             text = Plain(b)
-            local sold = Enum and Enum.AuctionHouseNotification and Enum.AuctionHouseNotification.AuctionSold
-            if type(text) ~= "string" and sold ~= nil and Plain(a) == sold then text = "?" end
+            -- (the notice's text is the item alone, its kind says what happened: Forever, 2026-12-07, a sale was
+            -- "4 / Nexus Crystal", a won auction "2 / Ironfeather Leggings (x3)")
+            if Plain(a) == Activity.AuctionSoldKind() then
+                text = type(text) == "string" and text ~= "" and text or "?"
+                pattern = nil
+            end
         end
         if type(text) ~= "string" then return nil end
-        local item = text == "?" and "?" or text:match(pattern)
+        local item = not pattern and text or text:match(pattern)
         if not item then return nil end
+        item = item:gsub("%s*%(x%d+%)$", "")
         -- (the same sale told both ways: once)
         local now = GetTime()
         if lastSold and lastSold.item == item and now - lastSold.at < 5 then return nil end
