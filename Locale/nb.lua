@@ -1679,6 +1679,12 @@ L["egg.auksjon.1"] = "{pet} er sikker på at det var den som forhandlet fram pri
 L["egg.auksjon.2"] = "{pet} lurer på hvem som kjøpte det, og om de blir glade for det."
 L["egg.auksjon.sjorover.1"] = "{pet} gnir seg i hendene. En god handel, kaptein!"
 L["egg.auksjon.handverker.1"] = "{pet} håper det var noe dere laget selv. Da er den ekstra stolt."
+-- An auction ran out unsold (2026-12-07): by nature, else a plain one
+L["egg.usolgt.1"] = "{pet} synes det er helt greit at ingen kjøpte det. Nå er det deres igjen."
+L["egg.usolgt.2"] = "{pet} snuser på pakken som kom i retur. Den var for fin til å selges uansett."
+L["egg.usolgt.3"] = "{pet} trøster deg: neste gang går det bedre på auksjonshuset."
+L["egg.usolgt.sjorover.1"] = "{pet} er ikke lei seg. En skatt skal man ikke selge billig, kaptein!"
+L["egg.usolgt.handverker.1"] = "{pet} blir litt fornærmet på dine vegne. Så ingen hvor fint det var?"
 -- Hidden (2026-12-06): a big fall in Thunder Bluff; 42 jumps in a row; midnight in Deadwind Pass; a dance on a
 -- zeppelin in the air; 14 March at 3:14
 L["egg.tordenstup.1"] = "{pet} har alltid lurt på hvor langt det er ned fra Thunder Bluff. Nå vet den det."
@@ -1792,6 +1798,7 @@ L["activity.jumprow"] = "hopp på rad" -- (eggs only: a hidden one)
 L["activity.emoted"] = "hilsener" -- (eggs only)
 L["activity.repair"] = "store reparasjoner" -- (eggs only)
 L["activity.auction"] = "solgte auksjoner" -- (eggs only)
+L["activity.unsold"] = "auksjoner som ikke ble solgt" -- (eggs only)
 L["activity.resisted"] = "trolldom som prellet av"
 L["activity.wipe"] = "wipes" -- (eggs only: Quirks' wipe)
 L["activity.routed"] = "tap i battlegrounds" -- (eggs only: Quirks' rumpejuling)

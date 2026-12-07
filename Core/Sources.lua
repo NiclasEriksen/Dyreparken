@@ -298,6 +298,24 @@ Activity:Source({ id = "auction", events = auctionEvents,
         return 1, item
     end })
 
+-- One of your auctions ran out unsold (2026-12-07, the user picked it from the log's ideas): the auction house's
+-- notice of kind Enum.AuctionHouseNotification.AuctionExpired (5 where the enum is missing; Forever's log of
+-- 2026-12-07: a Nexus Crystal sold twice, then "5 / Nexus Crystal"). extra: the item. Only the notice: the classic
+-- chat line isn't heard on Forever (the auction source logs every notice already).
+function Activity.AuctionExpiredKind()
+    local e = Enum and Enum.AuctionHouseNotification
+    return e and e.AuctionExpired or 5
+end
+local noticeEvents = {}
+for _, e in ipairs(auctionEvents) do if e ~= "CHAT_MSG_SYSTEM" then noticeEvents[#noticeEvents + 1] = e end end
+Activity:Source({ id = "unsold", events = noticeEvents,
+    filter = function(_, kind, text)
+        if Plain(kind) ~= Activity.AuctionExpiredKind() then return nil end
+        text = Plain(text)
+        local item = type(text) == "string" and text ~= "" and text:gsub("%s*%(x%d+%)$", "") or "?"
+        return 1, item
+    end })
+
 -- A fall (2026-11-12, the user: "taking a lot of fall damage should be an event"). Read from health until
 -- 2026-11-19, when the log showed UnitHealth("player") is secret out of combat too: it never fired. What a fall
 -- looks like (/dp probe api fall, the user's jumps, build 70959): out of combat, at the landing, UNIT_COMBAT on you,

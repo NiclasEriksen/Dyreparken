@@ -94,6 +94,7 @@ Activity.KINDS = {
     -- (2026-12-06, the content pass §3: eggs only) another player's emote at you (extra: "kind\31who"); a big repair
     -- bill paid (extra: copper); one of your auctions sold (extra: the item)
     { "emoted", wish = false }, { "repair", wish = false }, { "auction", wish = false },
+    { "unsold", wish = false }, -- (2026-12-07) one of your auctions ran out unsold (extra: the item)
     -- (likes since 2026-11-19: Skybåren's zeppelins, the pirates' boats; never a wish, a ride can't be had on demand)
     { "zeppelin", wish = false, mark = "cloud" }, -- a zeppelin ride (Menagerie/Voyage.lua; it counts as flying, "taxi", too)
     { "boat", wish = false, mark = "drop" },      -- a boat ride (Menagerie/Voyage.lua); cats mind it

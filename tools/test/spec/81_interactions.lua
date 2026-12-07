@@ -1,5 +1,5 @@
 -- Three new things the pet reacts to (2026-12-06, the content pass §3, the user ticked them): another player's emote
--- at you, a big repair bill, an auction sold. Eggs, by nature.
+-- at you, a big repair bill, an auction sold (or back unsold, 2026-12-07). Eggs, by nature.
 return function(test, H)
     local eq, ok, no = H.eq, H.ok, H.no
 
@@ -117,6 +117,24 @@ return function(test, H)
         ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 4, "Runecloth")
         w:RunTimers()
         eq((A:Count("auction")), 2)
+    end)
+
+    -- (2026-12-07, the user picked it from the log: "5 / Nexus Crystal" after it had sold twice)
+    test("an auction back unsold: its own egg, by nature; a sale's or a won one's notice isn't one", function()
+        local w, ola = Setup({ "sjorover", "glupsk" })
+        ola:Dice(0)
+        local A = ola.ns.Activity
+        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 2, "Ironfeather Leggings")
+        w:RunTimers()
+        eq((A:Count("unsold")), 0)
+        ola:Fire("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", 5, "Nexus Crystal (x2)")
+        w:RunTimers()
+        eq((A:Count("unsold")), 1)
+        eq((A:Count("auction")), 0, "not a sale")
+        ok(ola:Log("unsold %+1 .*Nexus Crystal")[1])
+        no(ola:Log("unsold %+1 .*%(x2%)")[1])
+        eq(ola:Eggs("usolgt"), 1)
+        ok(ola:Printed("En skatt skal man ikke selge billig, kaptein!", true))
     end)
 
     test("a client without ERR_AUCTION_SOLD_S still hears a sale, by the enUS words; what it listens to is logged", function()

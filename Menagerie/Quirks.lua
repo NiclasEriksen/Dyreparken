@@ -520,6 +520,9 @@ Quirks.EGGS = {
         test = function(ctx) return Quirks.ByNature(ctx) end },
     { id = "auksjon", delay = "now", on = "auction", always = true, chance = 0.5, traits = { "sjorover", "handverker" },
         test = function(ctx) return Quirks.ByNature(ctx) end },
+    -- (2026-12-07, the user: an auction back unsold, the same way: a Sjørøver keeps its treasure, a Håndverker is hurt)
+    { id = "usolgt", delay = "now", on = "unsold", always = true, chance = 0.5, traits = { "sjorover", "handverker" },
+        test = function(ctx) return Quirks.ByNature(ctx) end },
     -- Hidden (2026-12-06, the content pass §5): a big fall in Thunder Bluff, its own line, in the big fall's place.
     { id = "tordenstup", delay = "now", on = "fall", always = true, test = function(ctx)
         if not Quirks.InThunderBluff() or not (ctx.extra == "high" or ctx.extra == "dead") then return nil end
