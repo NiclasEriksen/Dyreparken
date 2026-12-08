@@ -1270,7 +1270,9 @@ L["trait.skybaren.desc"] = "Hjemme høyt over bakken, blant skyene."
 L["trait.skybaren.when"] = "høyt oppe (Zephras Isle, Hyjal, Thunder Bluff, Teldrassil)"
 L["trait.skybaren.flavor"] = "{pet} nyter utsikten der oppe!"
 L["trait.skybaren.flavor.1"] = "{pet} ser ned på skyene og smiler."
-L["trait.skybaren.flavor.race.tauren.1"] = "{pet} forstår godt hvorfor taurenene bygde byen sin på toppen av klippene."
+-- (2026-12-08, the user: "the city up on the cliffs" read as if it meant where you were, in Mount Hyjal; a race's line
+-- is said anywhere, so it names no place)
+L["trait.skybaren.flavor.race.tauren.1"] = "{pet} har hørt at taurenene ser opp til An'she og Mu'sha. Det gjør den også, hele tiden."
 L["trait.skybaren.flavor.2"] = "{pet} kjenner vinden her oppe og vil aldri ned."
 L["trait.skybaren.flavor.3"] = "{pet} ser skyene seile forbi under dere."
 L["trait.skybaren.flavor.4"] = "{pet} puster dypt. Lufta er tynnere og bedre her oppe."
