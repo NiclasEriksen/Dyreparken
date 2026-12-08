@@ -754,28 +754,43 @@ RollSource("hundred", 100)
 -- (LOOT_ITEM_SELF, or ..._MULTIPLE for a stack), the item link's color its quality
 -- (a335ee epic, ff8000 legendary, e6cc80 artifact). Not items pushed to you (quest
 -- rewards, crafting: LOOT_ITEM_PUSHED_SELF), and not someone else's loot.
-Activity.EPIC_COLORS = { a335ee = true, ff8000 = true, e6cc80 = true }
-function Activity.LootedEpic(text)
+-- (2026-12-08, the log: neither ever fired. Forever's links carry the quality as a number, "|cnIQ4:|Hitem:..."
+-- (Syndicator's saved links), not the old "|cffa335ee" color: both read now, as Enum.ItemQuality's number.)
+Activity.QUALITY_COLORS = { ["9d9d9d"] = 0, ffffff = 1, ["1eff00"] = 2, ["0070dd"] = 3, a335ee = 4, ff8000 = 5,
+    e6cc80 = 6, ["00ccff"] = 7 }
+local unreadLoot
+-- The quality of an item you looted, from its chat line (nil: not your loot, or its quality unreadable).
+function Activity.LootQuality(text)
     text = Plain(text)
     if type(text) ~= "string" then return nil end
     for _, global in ipairs({ "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE" }) do
         local pattern = Activity.FormatPattern(_G[global])
         local item = pattern and text:match(pattern)
-        local color = item and item:match("^|c%x%x(%x%x%x%x%x%x)")
-        if color and Activity.EPIC_COLORS[color:lower()] then return 1 end
+        if item then
+            local q = item:match("^|cnIQ(%d+):")
+            if q then return tonumber(q) end
+            local color = item:match("^|c%x%x(%x%x%x%x%x%x)")
+            q = color and Activity.QUALITY_COLORS[color:lower()]
+            if q then return q end
+            if not unreadLoot then
+                unreadLoot = true
+                ns.Log("Activity", "loot: quality unreadable (once a session): %s", (item:gsub("|", "||")))
+            end
+            return nil
+        end
     end
 end
+-- An epic (or better) you looted (2026-11-11, the user): "You receive loot: [item]" (LOOT_ITEM_SELF, or
+-- ..._MULTIPLE for a stack). Not items pushed to you (quest rewards, crafting: LOOT_ITEM_PUSHED_SELF), and not
+-- someone else's loot.
+function Activity.LootedEpic(text)
+    local q = Activity.LootQuality(text)
+    if q and q >= 4 then return 1 end
+end
 -- Treasure (Skattejeger, 2026-12-06, the content pass §4): an item of green or better looted, the same lines.
-Activity.LOOT_COLORS = { ["1eff00"] = true, ["0070dd"] = true, a335ee = true, ff8000 = true, e6cc80 = true }
 function Activity.LootedGood(text)
-    text = Plain(text)
-    if type(text) ~= "string" then return nil end
-    for _, global in ipairs({ "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE" }) do
-        local pattern = Activity.FormatPattern(_G[global])
-        local item = pattern and text:match(pattern)
-        local color = item and item:match("^|c%x%x(%x%x%x%x%x%x)")
-        if color and Activity.LOOT_COLORS[color:lower()] then return 1 end
-    end
+    local q = Activity.LootQuality(text)
+    if q and q >= 2 then return 1 end
 end
 Activity:Source({ id = "loot", events = { "CHAT_MSG_LOOT" },
     available = function() return Activity.FormatPattern(_G.LOOT_ITEM_SELF) ~= nil end,
