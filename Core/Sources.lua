@@ -792,12 +792,35 @@ function Activity.LootedGood(text)
     local q = Activity.LootQuality(text)
     if q and q >= 2 then return 1 end
 end
+-- Not what you made of your own items (2026-12-09, the user: disenchanting epics in a row, each Nexus Crystal an
+-- "epic" loot, "practically guaranteed to trigger"): loot within FROM_ITEM_FOR seconds of your Disenchant cast
+-- isn't loot to a pet. (Prospecting and milling aren't in this game.)
+Activity.FROM_ITEM_SPELLS = { [13262] = true } -- Disenchant
+Activity.FROM_ITEM_FOR = 10
+local fromItemAt
+local fromItemOwner = {}
+function Activity.FromOwnItem() return fromItemAt ~= nil and GetTime() - fromItemAt < Activity.FROM_ITEM_FOR end
+ns.Start("login", function()
+    ns.Events:On("UNIT_SPELLCAST_SUCCEEDED", fromItemOwner, function(_, _, unit, _, spellID)
+        if unit == "player" and Activity.FROM_ITEM_SPELLS[Plain(spellID)] then fromItemAt = GetTime() end
+    end, "player")
+end)
+local function Looted(test)
+    return function(_, text)
+        if not test(text) then return nil end
+        if Activity.FromOwnItem() then
+            ns.Log("Activity", "loot: from a disenchant, not counted")
+            return nil
+        end
+        return 1
+    end
+end
 Activity:Source({ id = "loot", events = { "CHAT_MSG_LOOT" },
     available = function() return Activity.FormatPattern(_G.LOOT_ITEM_SELF) ~= nil end,
-    filter = function(_, text) return Activity.LootedGood(text) end })
+    filter = Looted(Activity.LootedGood) })
 Activity:Source({ id = "epic", events = { "CHAT_MSG_LOOT" },
     available = function() return Activity.FormatPattern(_G.LOOT_ITEM_SELF) ~= nil end,
-    filter = function(_, text) return Activity.LootedEpic(text) end })
+    filter = Looted(Activity.LootedEpic) })
 
 -- Two fish in a row that got away (2026-11-10, the user): "Your fish got away!"
 -- or "No fish are hooked." (UI_ERROR_MESSAGE: type, text), with no loot window
