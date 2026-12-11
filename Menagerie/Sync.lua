@@ -345,14 +345,17 @@ local function Ours(key)
 end
 -- Does `theirs` (carer -> entry) say all `mine` does? Each entry one a merge would take (review 2026-11-21: one
 -- with p = math.huge or NaN "covered" every honest answer, and none went), as many points; ours only needs to be
--- there: it's always freshest here (points go out lazily, Bond.lua), and a little behind is fine, by design. Ours
+-- there: it's always freshest here (points go out lazily, Bond.lua), and a little behind is fine, by design (loyalty
+-- points too: an answer without them doesn't say what ours does, 2026-12-11). Ours
 -- missing (a bond with a pet we haven't adopted, which no SYNC carries) isn't covered: it went unheard.
 local function Covers(theirs, mine, key)
     if type(theirs) ~= "table" then return false end
     local me = ns.PlayerKey()
     for carer, e in pairs(mine) do
         local o = theirs[carer]
-        if not R.ValidBond(key, carer, o) or (carer ~= me and o.p < e.p) then return false end
+        if not R.ValidBond(key, carer, o) or (carer ~= me and (o.p < e.p or (o.lp or 0) < (e.lp or 0))) then
+            return false
+        end
     end
     return true
 end

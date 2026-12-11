@@ -264,7 +264,12 @@ function Registry:MergeLife(key, carer, e, from)
     Registry.CleanLoyal(e)
     local byKey = g.life[key]
     local cur = byKey and byKey[carer]
-    if cur and (cur.p > e.p or (cur.p == e.p and cur.t >= e.t)) then return false end
+    -- The same points and stamp with more loyalty points wins too (2026-12-11, the log: a copy without `lp`, relayed
+    -- by an older client or taken before lp existed, kept the one with it out for good, while the fine digest counts
+    -- lp: half the guild disagreed with the other half, and a carer's client sent a SYNC at every login).
+    if cur and (cur.p > e.p or (cur.p == e.p and (cur.t > e.t or (cur.t == e.t and (cur.lp or 0) >= (e.lp or 0))))) then
+        return false
+    end
     if OwnForged(carer, e.t, from) then
         return ns.Log("Registry", "refused a copy of our bond with %s from %s, stamped since our login", key, tostring(from)) or false
     end

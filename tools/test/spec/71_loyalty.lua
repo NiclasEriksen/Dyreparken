@@ -175,6 +175,27 @@ return function(test, H)
         ok(kept and kept.p == 50 and kept.lp == nil, "the entry taken, its bad lp not")
     end)
 
+    test("a copy without loyalty points gives way to the same bond with them: the guild's digests agree", function()
+        -- (2026-12-11, the log: copies without lp, relayed by older clients, kept lp out at the same points and stamp,
+        -- while the fine digest counts it: every login started a SYNC round that never settled)
+        local w, ola, kari = H.Setup{ ola = { 46 }, kari = { 5159 }, journal = true }
+        kari:Slash("adopter panda"); w:Run(5)
+        kari:SetBond(PANDA, TOP + 300)
+        local mine = kari.ns.DB:Guild().life[PANDA]["Kari Berg"]
+        mine.lp = mine.p + 50
+        kari.ns.Bus:Fire("MY_BOND", PANDA, mine)
+        w:Run(60)
+        local copy = ola.ns.Registry:Life(PANDA, "Kari Berg")
+        eq(copy and copy.lp, mine.lp, "the copy has them")
+        copy.lp = nil -- (as an older client relayed it: the same points and stamp)
+        eq(ola.ns.Registry:MergeLife(PANDA, "Kari Berg", { p = copy.p, f = copy.f, t = copy.t }, "Nina Ny"), false,
+            "and one without them doesn't take them away")
+        ola:Reload(); w:Run(120)
+        eq(ola.ns.Registry:Life(PANDA, "Kari Berg").lp, mine.lp, "back from Kari's SYNC")
+        eq(ola.ns.Sync:Digest(true), kari.ns.Sync:Digest(true))
+        eq(#ola:Log("diff Kari Berg"), 0)
+    end)
+
     test("numbers in groups of three", function()
         local w, ola = Setup()
         local G = ola.ns.Grouped
