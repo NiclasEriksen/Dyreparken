@@ -91,6 +91,7 @@
 ---@field Strings any Core/Init.lua
 ---@field Summon Dyreparken.Summon Menagerie/Summon.lua
 ---@field Sync Dyreparken.Sync Menagerie/Sync.lua
+---@field SyncDiff Dyreparken.SyncDiff Dev/SyncDiff.lua
 ---@field Tooltip Dyreparken.Tooltip Menagerie/Tooltip.lua
 ---@field TraitPins any Data/Traits.lua
 ---@field Treasure Dyreparken.Treasure Menagerie/Treasure.lua
