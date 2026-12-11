@@ -156,4 +156,23 @@ return function(test, H)
         eq(kari.ns.DB:Guild().owns["Ola Nord"].s, "5159")
         eq(ola.ns.DB:Guild().owns["Ola Nord"].s, "5159")
     end)
+    -- Dev/SyncDiff.lua (2026-12-11, the log: a member's SYNC at every login, "still differs" saying nothing of where).
+    test("a SYNC that leaves us apart: the debug log names what differs, and why we don't take theirs", function()
+        local w, ola, kari = H.Setup{ ola = { 46 }, kari = { 5159 }, journal = true }
+        kari:Slash("adopter panda"); w:Run(5)
+        kari:SetBond("s:5159", 2300)
+        w:Run(60)
+        -- Kari's client keeps loyalty points no peer takes (past what time allows): her fine digest never matches.
+        local e = kari.ns.DB:Guild().life["s:5159"]["Kari Berg"]
+        e.lp = e.p + 1e9
+        ola:Reload()
+        w:Run(60)
+        local lines = ola:Log("diff Kari Berg")
+        ok(#lines >= 2, "logged: " .. #lines)
+        ok(ola:Log("diff Kari Berg: theirs b s:5159 Kari Berg: theirs .*%[lp %d+ dropped %(CleanLoyal%)%]")[1],
+            table.concat(lines, "\n"))
+        local n = #lines
+        kari:Reload(); w:Run(60)
+        eq(#ola:Log("diff Kari Berg"), n, "the same pair of digests: said once")
+    end)
 end

@@ -136,6 +136,7 @@ Dev\Perf.lua
 Dev\Verify.lua
 Dev\Watch.lua
 Dev\SavePoint.lua
+Dev\SyncDiff.lua
 Dev\Commands.lua
 #@end-do-not-package@
 

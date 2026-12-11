@@ -38,6 +38,7 @@ local ns = select(2, ...)
 --
 -- Everything is idle between logins and edits: no timers, no polling.
 ---@class Dyreparken.Sync
+---@field tap fun(what: string, sender: string, ...)? Dev/SyncDiff.lua's (a release leaves it nil): each SYNC part as it comes, before the merge, and the digests at its end when they still differ
 local Sync = {}
 ns.Sync = Sync
 
@@ -398,6 +399,7 @@ function Sync:Init()
             ns.Log("Sync", "refused a SYNC from %s: too many entries", tostring(sender))
             return
         end
+        if Sync.tap then Sync.tap("part", sender, msg) end
         MergeAll(msg, sender)
         local i, of = tonumber(msg.i), tonumber(msg.of)
         if i and of and i < of then
@@ -419,7 +421,10 @@ function Sync:Init()
         local theirs, mine = Sync.Digests(msg) -- (once, at the last part)
         -- Still apart: one of our rosters may be older than the other's (someone joined or left
         -- in between), and what each keeps differs until both have read a newer one.
-        if mine ~= theirs then ns.Guild:Soon() end
+        if mine ~= theirs then
+            ns.Guild:Soon()
+            if Sync.tap then Sync.tap("apart", sender, theirs, mine, msg.d2 ~= nil) end
+        end
         if mine == theirs and whole then
             Cancel(sender) -- someone said it for us
         elseif answered[sender] == tostring(theirs) .. "/" .. mine then
