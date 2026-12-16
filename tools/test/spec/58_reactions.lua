@@ -12,7 +12,7 @@ return function(test, H)
     -- Ola, of the class given, with the panda adopted and out; every chance and delay at once.
     local function Setup(class)
         local w, ola = H.Setup{ ola = { 5159 }, settle = "bond" }
-        ola:Traits({ "glupsk", "helgedyr" }, 5159) -- (no row lists these: the plain lines)
+        ola:Traits({ "festglad", "helgedyr" }, 5159) -- (no row lists these: the plain lines)
         ola:Slash("adopter panda")
         w:Run(5)
         ola.state.class = class
@@ -260,6 +260,31 @@ return function(test, H)
         Cast(ola, 20549)
         w:Run(5)
         ok(Said(ola, "krigsstamp"), "a Tauren warrior")
+    end)
+
+    test("the everyday spells (2026-12-15): a poison's rank, a tracking, an imbue, an aura, a Troll's Berserking; a diver walks on water apart", function()
+        local w, ola, R = Setup("ROGUE")
+        ola.state.spellNames = { [1] = "Instant Poison II", [2] = "Track Beasts", [3] = "Rockbiter Weapon", [4] = "Devotion Aura",
+            [5] = "Berserking", [6] = "Water Walking", [7] = "Wound Poison" }
+        local function Try(class, race, id, row)
+            ola.state.class, ola.state.race = class, race or "Human"
+            R:Watch()
+            ola.ns.DB.char.reactAt = nil
+            Cast(ola, id)
+            w:Run(5)
+            return Said(ola, row)
+        end
+        ok(Try("ROGUE", nil, 1, "gift"), "a poison by its rank")
+        ok(Try("HUNTER", nil, 2, "sporing"), "Track Beasts")
+        ok(Try("SHAMAN", nil, 3, "vapen"), "Rockbiter Weapon")
+        no(Try("SHAMAN", nil, 4, "aura"), "an aura is a paladin's")
+        ok(Try("PALADIN", nil, 4, "aura"), "Devotion Aura")
+        no(Try("MAGE", nil, 5, "berserk"), "a Human")
+        ok(Try("MAGE", "Troll", 5, "berserk"), "a Troll's Berserking, whatever the class")
+        -- A diver's Water Walking line only, never the plain ones it contradicts.
+        ola:Traits({ "dykker", "festglad" }, 5159)
+        ok(Try("SHAMAN", nil, 6, "vanngang.dykker"), "the diver's line")
+        eq(ola:CountPrinted("prøver selv. Plask"), 0)
     end)
 
     test("one line on its way at a time, an egg's or a reaction's (Moments); one held back waits its turn", function()

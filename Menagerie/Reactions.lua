@@ -45,14 +45,14 @@ end
 Reactions.ROWS = {
     -- Warrior
     { id = "krigsrop", class = "WARRIOR", on = "cast", spells = { "Battle Shout" }, calm = true,
-        traits = { "latsabb", "pratsom", "kjaelen" } },
+        traits = { "latsabb", "pratsom", "kjaelen", "steinhard" } },
     { id = "stansdans", class = "WARRIOR", on = "cast", spells = { "Battle Stance", "Defensive Stance", "Berserker Stance" },
         traits = { "hoppetass", "latsabb" }, test = function()
             local list = times.stance
             list[#list + 1] = { t = now() }
             if Within(list, Reactions.STANCE_SPAN, Reactions.STANCES) then return {} end
         end },
-    { id = "blodraseri", class = "WARRIOR", on = "cast", spells = { "Bloodrage" }, calm = true, traits = { "kjaelen", "trofast" } },
+    { id = "blodraseri", class = "WARRIOR", on = "cast", spells = { "Bloodrage" }, calm = true, traits = { "kjaelen", "trofast", "latsabb" } },
     -- Rogue
     { id = "lommetyv", class = "ROGUE", on = "cast", spells = { "Pick Pocket" }, traits = { "roverdyr", "ordensdyr", "sjorover" },
         apart = { "ordensdyr" } },
@@ -79,7 +79,7 @@ Reactions.ROWS = {
     { id = "trylleskaffet", class = "MAGE", on = "cast", starts = { "Conjure Food", "Conjure Water" }, traits = { "glupsk" } },
     { id = "sau", class = "MAGE", on = "cast", starts = { "Polymorph" }, families = { "farm", "reptile", "rabbit" } },
     { id = "portal", class = "MAGE", on = "cast", starts = { "Teleport: ", "Portal: " }, traits = { "hjemlengsel", "reiseglad" } },
-    { id = "fallskjerm", class = "MAGE", on = "cast", spells = { "Slow Fall" }, traits = { "skybaren" }, families = { "owl", "bird" } },
+    { id = "fallskjerm", class = "MAGE", on = "cast", spells = { "Slow Fall" }, traits = { "skybaren", "latsabb" }, families = { "owl", "bird" } },
     -- Priest
     { id = "svev", class = "PRIEST", on = "cast", spells = { "Levitate" }, traits = { "skybaren", "hjemlengsel" } },
     { id = "skyggeform", class = "PRIEST", on = "cast", spells = { "Shadowform" }, traits = { "ordensdyr", "kjaelen" },
@@ -124,12 +124,12 @@ Reactions.ROWS = {
     { id = "astral", class = "SHAMAN", on = "cast", spells = { "Astral Recall" }, traits = { "hjemlengsel" } },
     -- (2026-11-15, from a shaman's evening in the log: the spells cast most with nothing to say; the heals left
     -- out, cast too often to stay fun)
-    { id = "forfedre", class = "SHAMAN", on = "cast", spells = { "Ancestral Spirit" }, traits = { "trofast" },
+    { id = "forfedre", class = "SHAMAN", on = "cast", spells = { "Ancestral Spirit" }, traits = { "trofast", "latsabb" },
         families = { "spirit" } },
-    { id = "renselse", class = "SHAMAN", on = "cast", spells = { "Purge" }, traits = { "skoyer", "rampete" } },
+    { id = "renselse", class = "SHAMAN", on = "cast", spells = { "Purge" }, traits = { "skoyer", "rampete", "glupsk" } },
     -- More for the classes that had three (2026-11-22, 0.10.0, the content review §2.1): classic spell names (Forever's
     -- are matched by name); each on Verify's list until seen.
-    { id = "brol", class = "WARRIOR", on = "cast", spells = { "Intimidating Shout" }, traits = { "kjaelen", "pratsom" } },
+    { id = "brol", class = "WARRIOR", on = "cast", spells = { "Intimidating Shout" }, traits = { "kjaelen", "pratsom", "steinhard" } },
     { id = "skjoldmur", class = "WARRIOR", on = "cast", spells = { "Shield Wall" }, traits = { "trofast", "kosete" } },
     { id = "forsvinn", class = "ROGUE", on = "cast", spells = { "Vanish" }, traits = { "skoyer", "kjaelen" } },
     { id = "distraksjon", class = "ROGUE", on = "cast", spells = { "Distract" }, traits = { "rampete", "oppdager" } },
@@ -169,6 +169,43 @@ Reactions.ROWS = {
     { id = "luftgang", race = "Skyborne", on = "cast", spells = { "Walk on Air" }, traits = { "skybaren", "hoppetass" },
         families = { "bird" } },
     { id = "himmelsyn", race = "Skyborne", on = "cast", spells = { "Skysight" }, traits = { "skybaren", "oppdager" } },
+    -- The everyday spells left (2026-12-15, the user's ticks in docs/content-2026-12-15-reactions.md): classic names,
+    -- each on Verify's list until seen (a poison applied, the Ankh's Reincarnation as a cast: unverified).
+    { id = "tilangrep", class = "WARRIOR", on = "cast", spells = { "Charge" }, traits = { "hoppetass", "latsabb" } },
+    { id = "snik", class = "ROGUE", on = "cast", spells = { "Stealth" }, calm = true, traits = { "nattugle" } },
+    { id = "gift", class = "ROGUE", on = "cast", calm = true, traits = { "gronnfinger", "glupsk" },
+        starts = { "Instant Poison", "Deadly Poison", "Crippling Poison", "Mind-numbing Poison", "Wound Poison" } },
+    { id = "storebror", class = "HUNTER", on = "cast", spells = { "Call Pet" }, calm = true, traits = { "flokkdyr", "einstoing" } },
+    { id = "dyrelege", class = "HUNTER", on = "cast", spells = { "Revive Pet" }, calm = true, traits = { "kosete" } },
+    { id = "sporing", class = "HUNTER", on = "cast", starts = { "Track " }, calm = true, traits = { "jeger", "oppdager" } },
+    { id = "helveteshest", class = "WARLOCK", on = "cast", spells = { "Summon Felsteed", "Summon Dreadsteed" }, calm = true,
+        traits = { "balkos" }, families = { "farm" } },
+    { id = "livstapp", class = "WARLOCK", on = "cast", spells = { "Life Tap" }, calm = true, traits = { "kjaelen", "steinhard" } },
+    { id = "sjelestein", class = "WARLOCK", on = "cast", spells = { "Soulstone Resurrection" }, calm = true,
+        families = { "spirit" } },
+    { id = "klokere", class = "MAGE", on = "cast", spells = { "Arcane Intellect", "Arcane Brilliance" }, calm = true,
+        traits = { "latsabb", "oppdager" } },
+    { id = "frostrustning", class = "MAGE", on = "cast", spells = { "Frost Armor", "Ice Armor" }, calm = true,
+        traits = { "vinterpels", "solelsker" } },
+    { id = "blink", class = "MAGE", on = "cast", spells = { "Blink" }, traits = { "hoppetass" } },
+    { id = "styrke", class = "PRIEST", on = "cast", spells = { "Power Word: Fortitude", "Prayer of Fortitude" }, calm = true,
+        traits = { "steinhard", "latsabb" } },
+    { id = "aura", class = "PALADIN", on = "cast", ends = { " Aura" }, calm = true, traits = { "ordensdyr" } },
+    { id = "inngripen", class = "PALADIN", on = "cast", spells = { "Divine Intervention" }, rare = true, traits = { "trofast" } },
+    { id = "reiseform", class = "DRUID", on = "cast", spells = { "Travel Form" }, traits = { "hoppetass", "latsabb" },
+        families = { "cat" } },
+    { id = "sjoform", class = "DRUID", on = "cast", spells = { "Aquatic Form" }, traits = { "dykker" }, families = { "frog" } },
+    { id = "villmark", class = "DRUID", on = "cast", spells = { "Mark of the Wild", "Gift of the Wild" }, calm = true,
+        traits = { "friluftsdyr" }, families = { "plant" } },
+    { id = "gjenfodt", class = "DRUID", on = "cast", spells = { "Rebirth" }, rare = true, families = { "spirit" } },
+    { id = "vapen", class = "SHAMAN", on = "cast", ends = { " Weapon" }, calm = true, traits = { "handverker" } },
+    -- (a diver's line says the opposite of the plain ones: apart)
+    { id = "vanngang", class = "SHAMAN", on = "cast", spells = { "Water Walking" }, calm = true, traits = { "dykker" },
+        apart = { "dykker" } },
+    { id = "ankh", class = "SHAMAN", on = "cast", spells = { "Reincarnation" }, rare = true, traits = { "trofast" } },
+    { id = "berserk", race = "Troll", on = "cast", spells = { "Berserking" }, traits = { "eventyrlysten" } },
+    { id = "viljen", race = "Scourge", on = "cast", spells = { "Will of the Forsaken" }, traits = { "steinhard" } },
+    { id = "skyggegjemt", race = "NightElf", on = "cast", spells = { "Shadowmeld" }, calm = true, traits = { "nattugle" } },
     -- The factions (2026-11-22, 0.10.0, the content review §2.1): the other faction's capital. Its pets, its players
     -- in a neutral town, and your own capital after HOME_AWAY days away wait for their lines (the user's audit, batch C:
     -- docs/line-suggestions-0.10-d.md; Reactions.Other, PlaceNow and char.homeAt are kept for them).

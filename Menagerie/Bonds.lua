@@ -109,6 +109,9 @@ ns.Bus:On("BOND_LEVEL", function(key, level, name)
     local line = ns.T("bond.levelup", { pet = ns.Registry:NameOf(key), n = level, level = name })
     ns.Print(line)
     ns.Bus:Fire("PET_SAID", key, "major", line)
+    -- and the pet's own word on it (2026-12-15, the user), when the level has lines
+    local own = ns.PickLine("bond.reached." .. level, { pet = ns.Registry:NameOf(key) })
+    if own then ns.PetSays(own, key, "major", true) end
     if key == ns.Registry:MyPet() then Bonds:TellNameUnlock() end
     if ns.Personality:Known(key) then Bonds:TellUnlocks(key, level) end
 end)

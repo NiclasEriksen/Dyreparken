@@ -135,30 +135,52 @@ local function Size(t)
     return sum
 end
 
--- A day this week with a holiday (Personality.Holiday: ours or the game's), or nil.
+-- A day this week with a holiday (Personality.Holiday: ours or the game's): its name and id, or nil.
 local function HolidayOf(week)
     local monday = MondayOf(week) + 12 * 3600
     for d = 0, 6 do
-        local h = ns.Personality.Holiday(monday + d * 86400)
-        if h then return h end
+        local h, id = ns.Personality.Holiday(monday + d * 86400)
+        if h then return h, id end
     end
 end
--- Its adoption's yearly day this week (your adopted pet, a year or more on).
+-- Its adoption's yearly day this week (your adopted pet, a year or more on): how many years, or nil.
 local function AdoptDay(key, week)
     local r = ns.Registry:MyRecord()
-    if not (r and r.k == key and r.at) then return false end
+    if not (r and r.k == key and r.at) then return nil end
     local monday, md = MondayOf(week), date("%m%d", r.at)
     for d = 0, 6 do
         local t = monday + d * 86400 + 12 * 3600
-        if date("%m%d", t) == md and t - r.at > 300 * 86400 then return true end
+        if date("%m%d", t) == md and t - r.at > 300 * 86400 then
+            return math.max(1, tonumber(date("%Y", t)) - tonumber(date("%Y", r.at)))
+        end
     end
-    return false
+    return nil
+end
+
+-- The week's big moment from its story, at most one, first in the body (2026-12-15, the user): a bond level of
+-- yours reached, a treasure it gave you, a feat. Its line group and vars, or nil.
+local function StoryOf(key, week)
+    local from, to = MondayOf(week), MondayOf(week) + 7 * 86400
+    local me, found = ns.PlayerKey(), {}
+    for _, e in ipairs(ns.Story:Of(key) or {}) do
+        if e.t >= from and e.t < to and e.w == me then
+            if e.k == "level" and ns.Bond.LEVELS[e.v] then
+                found.level = { "letter.levelup", { level = ns.Bond.LEVELS[e.v][2] } }
+            elseif e.k == "treasure" and ns.Treasure then
+                found.treasure = { "letter.treasure", { treasure = ns.Treasure.Name(e.v) } }
+            elseif e.k == "feat" and type(e.v) == "string" then
+                found.feat = { "letter.feat", { what = e.v } }
+            end
+        end
+    end
+    return found.level or found.treasure or found.feat
 end
 
 -- A PS from something small in the week, else a plain one.
 local function PS(t, key, week, pet)
     local small = {}
-    if (t.deaths or 0) > 0 then small[#small + 1] = { "letter.ps.death", { n = t.deaths } } end -- (deaths: "revive")
+    -- (deaths: "revive"; one has its own lines, 2026-12-15: "Du døde 1 ganger")
+    if (t.deaths or 0) > 0 then small[#small + 1] = { t.deaths == 1 and "letter.ps.death.one" or "letter.ps.death", { n = t.deaths } } end
     if (t.falls or 0) > 0 then small[#small + 1] = { "letter.ps.fall" } end
     if (t.rain or 0) > 0 then small[#small + 1] = { "letter.ps.rain" } end
     if (t.snow or 0) > 0 then small[#small + 1] = { "letter.ps.snow" } end
@@ -182,22 +204,32 @@ end
 -- The opening (by the bond's level), a part-week's note, the season now and then, then the body in a random order
 -- (its biggest things, MOST at most, some with a joiner), last week compared, a PS now and then, its voice, the
 -- sign-off (Sjelevenn: its own).
-function Letter.Compose(key, t, week, last)
+-- first: its first letter to you (a line after the opening).
+function Letter.Compose(key, t, week, last, first)
     t = t or Tally(key)
     local P = ns.Personality
     local me = ns.PlayerKey():match("^(%S+)") or ns.PlayerKey()
     local pet = ns.Registry:NameOf(key)
     local _, level = ns.Bond:Own(key)
     level = level or 1
+    -- (second: the text starts with a name a placeholder filled in, so a joiner leaves its capital alone:
+    -- "Og stranglethorn Vale", 2026-12-15)
     local function Pick(group, vars)
         vars = vars or {}
         vars.pet, vars.owner = pet, me
-        return ns.PickLine(group, vars)
+        local text = ns.PickLine(group, vars)
+        local named = false
+        for _, v in pairs(vars) do
+            v = tostring(v)
+            if text and v ~= "" and text:sub(1, #v) == v then named = true end
+        end
+        return text, named
     end
     local open = "letter.open"
     if level <= 2 and #ns.Lines("letter.open.low") > 0 and ns.random() < 0.5 then open = "letter.open.low"
     elseif level >= 5 and #ns.Lines("letter.open.high") > 0 and ns.random() < 0.5 then open = "letter.open.high" end
-    local head = { Pick(open) }
+    local head = { (Pick(open)) }
+    if first and #ns.Lines("letter.first") > 0 then head[#head + 1] = Pick("letter.first") end
     local part = week and Partial(t, week)
     if part then head[#head + 1] = ns.T("letter.part", { day = ns.Date(t.since) }) end
     -- The body: the biggest things first, then shuffled.
@@ -209,37 +241,51 @@ function Letter.Compose(key, t, week, last)
         end
     end
     table.sort(things, function(a, b) if a.size ~= b.size then return a.size > b.size end return a.i < b.i end)
-    local body = {}
+    local body, named = {}, {}
+    local function Body(text, isNamed) if text then body[#body + 1] = text; named[text] = isNamed end end
     for k = 1, math.min(#things, Letter.MOST) do
         local th = things[k]
         local group = "letter." .. th.f
         if th.n == 1 and #ns.Lines(group .. ".one") > 0 then group = group .. ".one"
         elseif th.n >= Letter.MANY[th.f] and #ns.Lines(group .. ".many") > 0 then group = group .. ".many" end
-        body[#body + 1] = Pick(group, { n = th.n })
+        Body(Pick(group, { n = th.n }))
     end
     local zone, at = TopZone(t)
-    if zone and at >= 10 and #body < Letter.MOST + 1 then body[#body + 1] = Pick("letter.zone", { zone = zone }) end
+    if zone and at >= 10 and #body < Letter.MOST + 1 then Body(Pick("letter.zone", { zone = zone })) end
     local best = Best(t)
-    if best and P.NOUN[best] then body[#body + 1] = Pick("letter.best", { activity = P.NOUN[best] }) end
+    if best and P.NOUN[best] then Body(Pick("letter.best", { activity = P.NOUN[best] })) end
     for i = #body, 2, -1 do local j = ns.random(i); body[i], body[j] = body[j], body[i] end
     local joined = 0
     for i = 2, #body do
         if joined < Letter.JOINS and ns.random() < Letter.JOIN_CHANCE then
             local join = Pick("letter.join")
             if join then
-                body[i] = join .. " " .. body[i]:gsub("^(%u)(%l)", function(a, b) return a:lower() .. b end)
+                local line = body[i]
+                if not named[line] then line = line:gsub("^(%u)(%l)", function(a, b) return a:lower() .. b end) end
+                body[i] = join .. " " .. line
                 joined = joined + 1
             end
         end
     end
+    local story = week and StoryOf(key, week)
+    if story then table.insert(body, 1, (Pick(story[1], story[2]))) end
     if #body == 0 then body[1] = Pick("letter.quiet") end
     local lines = {}
     for _, l in ipairs(head) do lines[#lines + 1] = l end
     -- The time of year, or the week's holiday, or the day it moved in, a year on.
-    if week and AdoptDay(key, week) then
-        lines[#lines + 1] = Pick("letter.adoptday")
-    elseif week and HolidayOf(week) then
-        lines[#lines + 1] = Pick("letter.holiday", { holiday = HolidayOf(week) })
+    local years = week and AdoptDay(key, week)
+    local holiday, hid
+    if week then holiday, hid = HolidayOf(week) end
+    if years then
+        -- (the line that counts the years is one of them, as likely as any other)
+        local counted = ns.random(#ns.Lines("letter.adoptday") + 1) == 1
+        lines[#lines + 1] = Pick(counted and "letter.adoptday.years" or "letter.adoptday",
+            { years = years == 1 and L["letter.years.one"] or ns.T("letter.years", { n = years }) })
+    elseif holiday then
+        -- (its own lines, a nature's share of the time, 2026-12-15)
+        local own = hid and "letter.holiday." .. hid
+        local group = own and #ns.Lines(own) > 0 and ns.random() < ns.Moments.NATURE_SHARE and own or "letter.holiday"
+        lines[#lines + 1] = Pick(group, { holiday = holiday })
     elseif ns.random() < Letter.SEASON_CHANCE then
         lines[#lines + 1] = Pick("letter.season." .. Letter.SEASONS[tonumber(date("%m", ns.Now()))])
     end
@@ -250,15 +296,25 @@ function Letter.Compose(key, t, week, last)
         if before > 0 and now >= before * Letter.MORE then lines[#lines + 1] = Pick("letter.more")
         elseif before > 0 and now <= before * Letter.LESS then lines[#lines + 1] = Pick("letter.less") end
     end
-    -- Its own voice: the first of its traits with a line, else a general one.
-    local voice
+    -- Its own voice: a line of any of its traits' or a general one, all in one pool (2026-12-15, the user: the first
+    -- trait's one or two lines every week, the others never heard). A group is drawn by its number of lines.
+    local pool, total = { { "letter.voice", #ns.Lines("letter.voice") } }, #ns.Lines("letter.voice")
     if P:Known(key) then
         for _, tr in ipairs(P:Traits(key)) do
-            if #ns.Lines("letter.voice." .. tr.id) > 0 then voice = Pick("letter.voice." .. tr.id); break end
+            local n = #ns.Lines("letter.voice." .. tr.id)
+            if n > 0 then pool[#pool + 1] = { "letter.voice." .. tr.id, n }; total = total + n end
         end
     end
-    lines[#lines + 1] = voice or Pick("letter.voice")
-    if week and ns.random() < Letter.PS_CHANCE then lines[#lines + 1] = PS(t, key, week, pet) end
+    local voice
+    local r = total > 0 and ns.random(total) or 0
+    for _, g in ipairs(pool) do
+        if r <= g[2] then voice = Pick(g[1]); break end
+        r = r - g[2]
+    end
+    voice = voice or Pick("letter.voice")
+    lines[#lines + 1] = voice
+    -- (one PS: a voice line can be one already)
+    if week and ns.random() < Letter.PS_CHANCE and not (voice and voice:find("^PS")) then lines[#lines + 1] = PS(t, key, week, pet) end
     lines[#lines + 1] = Pick(level >= #ns.Bond.LEVELS and #ns.Lines("letter.sign.high") > 0 and "letter.sign.high" or "letter.sign")
     return table.concat(lines, "\n")
 end
@@ -279,9 +335,10 @@ function Letter:Write(key)
     local week, tally = self:Due(key)
     if not week then return false end
     local s = Store()
+    local first = s.sent[key] == nil
     s.sent[key] = week
     local prev = Letter.Week(MondayOf(week) - 3 * 86400)
-    local text = Letter.Compose(key, tally, week, s.weeks[prev] and s.weeks[prev][key])
+    local text = Letter.Compose(key, tally, week, s.weeks[prev] and s.weeks[prev][key], first)
     ns.Story:Mine(key, "letter", text, week)
     ns.Log("Letter", "%s: the week of %s, %d lines", key, week, select(2, text:gsub("\n", "")) + 1)
     ns.PrintGold(ns.T("letter.came", { pet = ns.Registry:NameOf(key) }))

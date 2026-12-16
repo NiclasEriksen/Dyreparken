@@ -220,9 +220,13 @@ local function Hour(t) return tonumber(date("%H", t)) end
 -- the matching particles by the same rules.
 function Personality.IsNight(t) local h = Hour(t); return h >= 22 or h < 4 end
 -- Its name, or nil: ours by date, else the game's (Holidays.lua: from the calendar, today only).
+-- And its id, second: our own's date ("1224"), else the game's word ("winterveil"), for lines of its own.
 function Personality.Holiday(t)
     local game = ns.Holidays:On(t) -- (asked even on our own: its egg comes that day too)
-    return Personality.HOLIDAYS[date("%m%d", t)] or game and L["holiday.game." .. game] or nil
+    local day = date("%m%d", t)
+    if Personality.HOLIDAYS[day] then return Personality.HOLIDAYS[day], day end
+    if game and L["holiday.game." .. game] then return L["holiday.game." .. game], game end
+    return nil
 end
 function Personality.IsWeekend(t) local w = tonumber(date("%w", t)); return w == 0 or w == 6 end
 

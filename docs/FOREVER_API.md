@@ -120,7 +120,7 @@ checks the stub client lacks it. Add new finds there too.)
   retail's) when it has it; unverified on Forever (`/dp probe anim sleep` says which way it holds).
 - (2026-11-10, the roll and fishing eggs; a loot roll of 1 verified 2026-11-11: `roll +1` logged in Gnomeregan)
   `RANDOM_ROLL_RESULT` in CHAT_MSG_SYSTEM ("Hjelp Plask rolls 1
-  (1-100)", the user), `LOOT_ROLL_ROLLED_NEED/GREED/DE` in CHAT_MSG_LOOT ("Need Roll - 1 for [item] by Name"), and
+  (1-100)", the user), `LOOT_ROLL_ROLLED_NEED` in CHAT_MSG_LOOT (greed and disenchant left out since 2026-12-15: too common) ("Need Roll - 1 for [item] by Name"), and
   `ERR_FISH_ESCAPED` / `ERR_FISH_NOT_HOOKED` as UI_ERROR_MESSAGE (type, text), a catch as LOOT_OPENED.
 - Relied on since 2026-11-10 (each degrades to nothing when missing). **Verified 2026-11-11** (the pet walks, runs
   and jumps with you on the card and the pet frame, the user): `PLAYER_STARTED_MOVING`, `PLAYER_STOPPED_MOVING`,

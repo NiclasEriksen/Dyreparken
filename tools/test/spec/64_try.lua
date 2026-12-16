@@ -16,7 +16,7 @@ return function(test, H)
         ola:ClearPrinted()
         ola:Slash("try react krigsrop all")
         local n = #ns.Variants("react.krigsrop")
-        for _, t in ipairs({ "latsabb", "pratsom", "kjaelen" }) do n = n + #ns.Variants("react.krigsrop." .. t) end
+        for _, t in ipairs({ "latsabb", "pratsom", "kjaelen", "steinhard" }) do n = n + #ns.Variants("react.krigsrop." .. t) end
         eq(#ola.printed, n, "every line it has, by nature too")
         ola:Slash("try react nosuch")
         ok(ola:Printed("No reaction nosuch.", true))

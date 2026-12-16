@@ -967,6 +967,7 @@ return function(test, H)
         ola:LinesOut() -- (bond lines one at a time: Bonds.LINE_GAP)
         -- (the wish's line waits its turn after the first bond line, review 2026-11-24 Q10: the level and the quirks
         -- aren't bond lines, and come at once)
-        eq(table.concat(kinds, " "), "like major say dislike major")
+        eq(table.concat(kinds, " "), "like major major say dislike major", "the level: its line and the pet's own")
+        ok(ola:Said("har bestemt seg: du er en venn"), "level 3's own line (bond.reached.3)")
     end)
 end

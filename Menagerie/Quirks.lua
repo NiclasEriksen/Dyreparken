@@ -74,6 +74,24 @@ end
 -- Dislikes
 ------------------------------------------------------------------------------
 
+-- A dislike's lines by nature (2026-12-15, the user: dislike.<id>.<trait|family>.N, Moments.ByNature): a row per
+-- activity, from what gives the dislike: the traits whose `dislike` it is, the families that list it.
+local dislikeRows = {}
+function Quirks.DislikeRow(id)
+    local row = dislikeRows[id]
+    if row then return row end
+    row = { id = id, traits = {}, families = {} }
+    for _, tr in ipairs(ns.Personality.TRAITS) do
+        if tr.dislike == id then row.traits[#row.traits + 1] = tr.id end
+    end
+    for f, list in pairs(ns.Personality.DISLIKE_BY_FAMILY) do
+        for _, act in ipairs(list) do if act == id then row.families[#row.families + 1] = f end end
+    end
+    table.sort(row.families) -- (pairs: a pet of two such families speaks the same way every time)
+    dislikeRows[id] = row
+    return row
+end
+
 function Quirks:Dislike(key, id, minor)
     local seen = ns.DB.char.dislikes
     local first = not (seen[key] and seen[key][id])
@@ -97,7 +115,7 @@ function Quirks:Dislike(key, id, minor)
         return
     end
     local name = ns.Registry:NameOf(key)
-    local text = Pick("dislike." .. id, { pet = name })
+    local text = Pick(ns.Moments.ByNature("dislike", Quirks.DislikeRow(id), key)._key or ("dislike." .. id), { pet = name })
     if not text then return end
     self:Say(text, ("dislike %s %s"):format(key, id), "dislike", function()
         seen[key] = seen[key] or {}
@@ -278,9 +296,11 @@ Quirks.EGGS = {
     end },
     { id = "lur", on = "nap", test = function(ctx) return (ctx.today or 0) >= 5 and {} end },
     { id = "midnattsdans", on = "dance", always = true, watch = false, test = function(ctx) return Hour(ctx.t) == 0 and tonumber(date("%M", ctx.t)) < 30 and {} end },
-    { id = "fredagstaco", on = "*", always = true, chance = 0.5, test = function(ctx)
-        return Weekday(ctx.t) == 5 and Hour(ctx.t) >= 17 and (HasTrait(ctx.key, "glupsk") or ctx.family.cat) and {}
-    end },
+    { id = "fredagstaco", on = "*", always = true, chance = 0.5, families = { "cat" },
+        test = function(ctx)
+            return Weekday(ctx.t) == 5 and Hour(ctx.t) >= 17 and (HasTrait(ctx.key, "glupsk") or ctx.family.cat)
+                and Quirks.ByNature(ctx) or nil
+        end },
     { id = "lordagsgodt", on = "*", always = true, chance = 0.5,
         test = function(ctx) return Weekday(ctx.t) == 6 and HasTrait(ctx.key, "helgedyr") and {} end },
     { id = "leet", on = "*", always = true, test = function(ctx) return date("%H%M", ctx.t) == "1337" and {} end },
@@ -372,10 +392,11 @@ Quirks.EGGS = {
         return theirs and ctx.family[theirs] and { owner = ctx.extra }
     end },
     -- The pet makes fun of you (2026-11-10, the user's): a 1 of 100, two fish lost in a row.
-    { id = "ener", delay = "now", on = "roll", always = true, chance = 0.5, test = function() return {} end },
+    -- A need roll on loot has lines of its own too (the item lost or won), mixed in like a nature's (2026-12-15).
+    { id = "ener", delay = "now", on = "roll", always = true, chance = 0.5, test = function(ctx) return Quirks.Loot(ctx) end },
     { id = "fiskeflaks", delay = "now", on = "fishfail", chance = 0.5, test = function() return {} end },
     -- ... and is amazed (2026-11-11, the user's): a 100 of 100, an epic looted. Rare enough to come every time.
-    { id = "hundre", delay = "now", on = "hundred", always = true, test = function() return {} end },
+    { id = "hundre", delay = "now", on = "hundred", always = true, test = function(ctx) return Quirks.Loot(ctx) end },
     { id = "lilla", delay = "now", on = "epic", always = true, test = function() return {} end },
     -- A duel won or lost, a new flight path, fishing in the Sunday contest (2026-11-11, from
     -- what /dp probe api found in the client).
@@ -635,6 +656,12 @@ Quirks.WAKE_CHANCE = 0.15 -- the pet frame's pet woken after you were AFK: the c
 -- traits the pet has (egg.<id>.<trait>.N), then its families' (egg.<id>.<family>.N), else
 -- the plain ones (egg.<id>.N). A test holds every listed one to its lines. (Moments.ByNature.)
 function Quirks.ByNature(ctx) return ns.Moments.ByNature("egg", ctx.egg, ctx.key) end
+-- A roll egg's lines for a need roll on loot (the roll source's extra "loot"), at a nature's share; else the plain ones.
+function Quirks.Loot(ctx)
+    local k = "egg." .. ctx.egg.id .. ".loot"
+    if ctx.extra == "loot" and ns.Strings[k .. ".1"] and ns.random() < ns.Moments.NATURE_SHARE then return { _key = k } end
+    return {}
+end
 
 -- The meter's eggs (Meter.lua): a dungeon boss, a raid boss, and more when well ahead of the next.
 Quirks.METER_DUNGEON, Quirks.METER_RAID, Quirks.METER_FAR = 0.35, 0.7, 0.25

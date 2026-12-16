@@ -116,6 +116,7 @@ ns.AchDefs = {
     -- The pets' treasures (Treasure.lua, 2026-12-06): different ones, all your pets together; every place's.
     { id = "treasure:10", kind = "treasures", n = 10, scope = "char", cat = "together", icon = { "INV_Box_01", "INV_Misc_Gem_Pearl_01" } },
     { id = "treasure:25", kind = "treasures", n = 25, scope = "char", cat = "together", icon = { "INV_Box_02", "INV_Misc_Gem_Diamond_01" } },
+    { id = "treasure:50", kind = "treasures", n = 50, scope = "char", cat = "together", icon = { "INV_Box_03", "INV_Misc_Gem_Variety_01" } },
     { id = "treasure:zones", kind = "treasures", zones = true, scope = "char", cat = "together", icon = { "INV_Box_03", "INV_Misc_Map_01" } },
 
     { id = "guild:count:10", kind = "guildcount", n = 10, scope = "guild", cat = "guild",

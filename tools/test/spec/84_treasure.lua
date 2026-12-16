@@ -20,7 +20,7 @@ return function(test, H)
         Herb(w, ola)
         ok(T:Of(PANDA).feralas, "Feralas's")
         eq(T:Of(PANDA).feralas.z, "Feralas")
-        ok(ola:Said("en fjær fra Feralas"), "said")
+        ok(ola:Said("et kjempestort blad fra trærne i Feralas"), "said")
         local found
         for _, e in ipairs(ola.ns.Story:Of(PANDA)) do if e.k == "treasure" then found = e.v end end
         eq(found, "feralas", "in its story")
@@ -47,6 +47,7 @@ return function(test, H)
         local w, ola, T = Setup()
         ola.state.zone = "Nowhere Special"
         ola.ns.DB.char.treasures = { [PANDA] = { clover = { at = 1 } } }
+        for _, f in pairs(T.FAMILY) do ola.ns.DB.char.treasures[PANDA][f[1]] = { at = 1 } end -- (and its families')
         Herb(w, ola)
         eq(ola:Log("treasure: today's roll")[1], nil, "nothing to give: the day's roll kept")
         ola.state.zone = "Ashenvale"
@@ -82,9 +83,48 @@ return function(test, H)
         c.treasures[PANDA].shell = { at = 99 }; c.treasures[PANDA].map = { at = 99 }
         ola.ns.Bus:Fire("TREASURE", PANDA, "x"); w:Run(2)
         ok(ola.ns.Achievements:Got("treasure:10"), "ten")
+        for i = 1, 50 do c.treasures["s:46"]["x" .. i] = { at = 1 } end
+        ola.ns.Bus:Fire("TREASURE", PANDA, "x"); w:Run(2)
+        ok(ola.ns.Achievements:Got("treasure:50"), "fifty")
         for _, z in pairs(T.ZONES) do c.treasures[PANDA][z[1]] = { at = 1 } end
         ola.ns.Bus:Fire("TREASURE", PANDA, "x"); w:Run(2)
         ok(ola.ns.Achievements:Got("treasure:zones"), "every place's")
+    end)
+
+    -- 2026-12-16 (docs/content-2026-12-15-treasures.md): a goblin town's before its zone's, an instance's, the pet's
+    -- own by family last; the found line by nature, at home the home's; 50 different ones.
+    test("a goblin town's, then its zone's, an instance's, then the pet's own; the line by nature or at home", function()
+        local w, ola, T = Setup()
+        local function Next(zone, sub)
+            w:SkipDays(1); ola.state.zone, ola.state.subzone = zone, sub
+            ola:ClearPrinted()
+            Herb(w, ola)
+        end
+        Next("Stranglethorn Vale", "Booty Bay")
+        ok(T:Of(PANDA).bootybay, "the town's first"); eq(T:Of(PANDA).bootybay.z, "Booty Bay")
+        Next("Stranglethorn Vale", "Booty Bay")
+        ok(T:Of(PANDA).stranglethorn, "then the zone's")
+        Next("Blackrock Depths", "")
+        ok(T:Of(PANDA).brd, "an instance's")
+        Next("Blackrock Depths", "")
+        ok(T:Of(PANDA).clover, "then the deed's")
+        Next("Blackrock Depths", "")
+        ok(T:Of(PANDA).honeycomb, "then the pet's own: a bear's")
+        Next("Blackrock Depths", "")
+        eq(ola:Log("treasure: today's roll")[6], nil, "nothing left: no roll")
+        local _, zones, all = T:Count()
+        eq(zones, 1, "only Stranglethorn's counts for every place's"); eq(all, 51)
+        -- By nature: a Glupsk's line, at the nature's share.
+        ola.ns.DB.char.treasures = {}
+        ola:Dice(0)
+        Next("Durotar", "")
+        ok(ola:Said("har smakt på en rød stein fra Durotar"), "the Glupsk line")
+        -- At home: a bear's home (Data/Zones.lua) says the home's line, whatever its nature.
+        local home = ola.ns.Zones.Homes().bear[1]
+        local tid = T.ZONES[home] and T.ZONES[home][1] or T.INSIDE[home] and T.INSIDE[home][1]
+        eq(ola.ns.Treasure.FoundKey(PANDA, home), "treasure.found.home")
+        eq(ola.ns.Treasure.FoundKey(PANDA, "Durotar"), "treasure.found.glupsk")
+        ok(tid == nil or ola.ns.Strings["treasure." .. tid], home)
     end)
 
     -- Skattejeger (2026-12-06, the content pass §4): a trait that likes loot of green or better, the third trait of four
@@ -122,13 +162,13 @@ return function(test, H)
     test("an icon the client lacks: the box instead, logged once; /dp probe treasure lists it", function()
         local w, ola = H.Setup{ ola = { 5159 } }
         local T = ola.ns.Treasure
-        ola.missingFiles = { [T.ZONES["Feralas"][2]] = true }
-        eq(T.Icon("feralas"), T.FALLBACK)
+        ola.missingFiles = { [T.ZONES["Undercity"][2]] = true }
+        eq(T.Icon("undercity"), T.FALLBACK)
         eq(T.Icon("durotar"), T.ZONES["Durotar"][2])
-        eq(#ola:Log("icon missing: .*feralas"), 1)
-        T.Icon("feralas")
-        eq(#ola:Log("icon missing: .*feralas"), 1, "once")
+        eq(#ola:Log("icon missing: .*undercity"), 1)
+        T.Icon("undercity")
+        eq(#ola:Log("icon missing: .*undercity"), 1, "once")
         ola:Slash("probe treasure")
-        ok(ola:Printed("treasure icons: 1 missing", true)); ok(ola:Printed("feralas:", true))
+        ok(ola:Printed("treasure icons: 1 missing", true)); ok(ola:Printed("undercity:", true))
     end)
 end

@@ -67,7 +67,9 @@ return function(test, H)
         ok(letter:find("2", 1, true) and letter:lower():find("sted", 1, true), letter)
         ok(Has(ola, letter, "letter.bosses.one"), letter)
         ok(letter:find("herbs", 1, true), "the best: herbs")
-        ok(Has(ola, letter, "letter.voice.gronnfinger"), "Grønnfinger's voice (its first trait with one)")
+        ok(Has(ola, letter, "letter.voice.gronnfinger") or Has(ola, letter, "letter.voice.glupsk")
+            or Has(ola, letter, "letter.voice"), "its voice: its traits' or a general one")
+        no(Has(ola, letter, "letter.first"), "not its first letter (last week's was written)")
         -- The Brev tab opened on it.
         local p = ola.ns.Story.panel
         ok(p and p:IsShown() and ola.ns.Story.tab == "letters")
@@ -150,6 +152,48 @@ return function(test, H)
         local joined = false
         for _, k in ipairs(ola.ns.Lines("letter.join")) do if text:find("\n" .. ola.ns.L[k] .. " ", 1, true) then joined = true end end
         ok(joined, "a joiner")
+    end)
+
+    test("the week's story first, one PS, the voice from every trait, a lone death, the years since adoption (2026-12-15)", function()
+        local w, ola, Letter = Setup()
+        local week = (Letter.Week(ola.ns.Now()))
+        ola.ns.Story:Mine(PANDA, "treasure", "durotar")
+        ola.ns.Story:Mine(PANDA, "level", 3)
+        local t = Letter.Tally(PANDA)
+        t.places, t.deaths = 2, 1
+        ola:Dice(0) -- (every chance taken, the first of everything)
+        local text = Letter.Compose(PANDA, t, week, nil, true)
+        ok(Has(ola, text, "letter.levelup", { level = ola.ns.Bond.LEVELS[3][2] }), "a level beats a treasure: " .. text)
+        no(Has(ola, text, "letter.treasure", { treasure = ola.ns.Treasure.Name("durotar") }), "one story line")
+        ok(Has(ola, text, "letter.first"), "the first letter")
+        ok(Has(ola, text, "letter.ps.death.one"), "one death: its own PS, not \"1 ganger\"")
+        no(text:find("1 ganger", 1, true))
+        -- The voice: the pool's last group is its last trait's (Glupsk, whose lines are a PS): no second PS then.
+        ola:Dice(0, 99)
+        text = Letter.Compose(PANDA, t, week)
+        ok(Has(ola, text, "letter.voice.glupsk"), "a later trait speaks too: " .. text)
+        eq(select(2, text:gsub("\nPS", "")), 1, "one PS")
+        -- Two years on, the week of its adoption day.
+        local r = ola.ns.Registry:MyRecord()
+        local later = (Letter.Week(r.at + 2 * 365 * 86400 + 86400))
+        ola:Dice(0)
+        text = Letter.Compose(PANDA, { places = 1, liked = {}, since = 0 }, later)
+        ok(Has(ola, text, "letter.adoptday.years", { years = "2 år" }), text)
+        local _, id = ola.ns.Personality.Holiday(os.time({ year = 2026, month = 12, day = 24, hour = 12 }))
+        eq(id, "1224", "a holiday's id, for its own lines")
+    end)
+
+    test("a joiner leaves a name's capitals alone", function()
+        local w, ola, Letter = Setup()
+        local t = Letter.Tally(PANDA)
+        t.places, t.bosses, t.quests = 3, 2, 4
+        t.zones = { ["Stranglethorn Vale"] = 20 }
+        Letter.JOINS = 10 -- (a joiner on every line it can: the zone's among them)
+        for pick = 1, 6 do
+            ola:Dice(0, pick)
+            local text = Letter.Compose(PANDA, t, "20260928")
+            no(text:find("stranglethorn", 1, true), text)
+        end
     end)
 
     test("a tally saved before the new counts came still makes a letter", function()

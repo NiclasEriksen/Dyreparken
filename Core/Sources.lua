@@ -706,7 +706,9 @@ end
 -- 2026-11-11: "|HlootHistory:%d|h[Loot]|h: Need Roll - %d for %s by %s"), so the
 -- roll is the third capture from the end (roll, item, name), with or without it.
 -- A 1 (roll) or a 100 (hundred): the pet laughs at you, or is amazed.
-local LOOT_ROLLS = { "LOOT_ROLL_ROLLED_NEED", "LOOT_ROLL_ROLLED_GREED", "LOOT_ROLL_ROLLED_DE" }
+-- Need rolls only (2026-12-15, the user): greed and disenchant come with every green in a group,
+-- so a 1 or a 100 there happened all the time; losing or winning a need is what matters.
+local LOOT_ROLLS = { "LOOT_ROLL_ROLLED_NEED" }
 local function Me(name)
     name = type(name) == "string" and ns.NormalizeName(name)
     return name and (name == ns.PlayerKey() or name == Plain(UnitName("player")))
@@ -745,7 +747,11 @@ end
 local function RollSource(id, value)
     Activity:Source({ id = id, events = { "CHAT_MSG_SYSTEM", "CHAT_MSG_LOOT" },
         available = function() return Activity.FormatPattern(_G.RANDOM_ROLL_RESULT) ~= nil end,
-        filter = function(event, text) return Activity.Rolled(event, text) == value and 1 or nil end })
+        -- (extra "loot": a need roll, not a /roll; the eggs have lines of their own for it, 2026-12-15)
+        filter = function(event, text)
+            if Activity.Rolled(event, text) ~= value then return nil end
+            return 1, event == "CHAT_MSG_LOOT" and "loot" or nil
+        end })
 end
 RollSource("roll", 1)
 RollSource("hundred", 100)

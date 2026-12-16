@@ -340,7 +340,7 @@ return function(test, H)
         local w, ola, At, Said = Eggs({ "glupsk", "rampete" })
         At(2027, 3, 5, 18) -- a Friday evening
         ola.ns.Activity:Emit("herb")
-        ok(ola:Said("lukter taco"))
+        ok(ola:Said("vil bare ha osten"), "a cat (Bombay): its own line, the dice low")
         At(2027, 3, 9, 13, 37)
         ola.ns.Activity:Emit("herb")
         ok(ola:Said("13:37"))
