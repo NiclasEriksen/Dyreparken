@@ -49,6 +49,7 @@
 ---@field L any Core/Init.lua
 ---@field Letter Dyreparken.Letter Menagerie/Letter.lua
 ---@field LiftEditor Dyreparken.LiftEditor Dev/LiftEditor.lua
+---@field Lockdown Dyreparken.Lockdown Dev/Lockdown.lua
 ---@field Log any Core/Debug.lua
 ---@field MEDIA any Core/UI.lua
 ---@field Meter Dyreparken.Meter Menagerie/Meter.lua

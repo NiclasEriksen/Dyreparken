@@ -290,6 +290,60 @@ return function(test, H)
         eq(got[6], 6)
     end)
 
+    test("Comm: a lockdown out of combat is waited out, minutes if need be, and the debug log says which", function()
+        local w, ola, kari = Guild({ { "Ola Nord", { 5159 } }, { "Kari Berg", { 46 } } })
+        local C = ola.ns.Comm
+        local got = {}
+        kari.ns.Comm:Register("TESTX", function(msg) got[msg.n] = msg.n end, "GUILD")
+        -- Blackrock Spire, 2026-12-12: 11 between the group's pulls, out of our own fight, for 40 s and more.
+        local locked = true
+        ola.sendCode = function() if locked then return 11 end end
+        C:Send("TESTX", { n = 1 }, "GUILD")
+        C:Send("TESTX", { n = 2 }, "GUILD")
+        w:Run(90)
+        eq(got[1], nil, "held back while it lasts")
+        ok(#ola:Log("lockdown %(code 11%) out of combat") >= 1)
+        ok(#ola:Log("busy %(code 11%)") == 0, "not the fast retries")
+        eq(#ola:Log("gave up"), 0, "not given up after 20 s")
+        locked = false
+        w:Run(15)
+        eq(got[1], 1, "sent once it lifts"); eq(got[2], 2, "and what waited behind it")
+        -- The dev probe's lines: the state when it began and when it ended.
+        ok(ola:Log("lockdown: TESTX on GUILD after 0 s; chat lockdown")[1])
+        ok(ola:Log("over: TESTX on GUILD after %d+ s;.*group in combat")[1])
+        -- Past LOCKDOWN_MAX: given up, and the next message goes once it lifts.
+        locked = true
+        C:Send("TESTX", { n = 3 }, "GUILD")
+        w:Run(C.LOCKDOWN_MAX + 30)
+        eq(got[3], nil)
+        ok(ola:Log("gave up TESTX: a lockdown for %d+ s")[1])
+        ok(ola:Log("gaveup: TESTX")[1])
+        locked = false
+        C:Send("TESTX", { n = 4 }, "GUILD")
+        w:Run(5)
+        eq(got[4], 4)
+        ola.sendCode = nil
+    end)
+
+    test("Comm: a release has no lockdown probe, and still waits a lockdown out", function()
+        local w = H.World()
+        local ola = w:AddClient("Ola Nord", { release = true })
+        local kari = w:AddClient("Kari Berg")
+        w:Settle("hello")
+        eq(ola.ns.Comm.tap, nil)
+        local got
+        kari.ns.Comm:Register("TESTX", function(msg) got = msg.n end, "GUILD")
+        local locked = true
+        ola.sendCode = function() if locked then return 11 end end
+        ola.ns.Comm:Send("TESTX", { n = 1 }, "GUILD")
+        w:Run(60)
+        eq(got, nil)
+        locked = false
+        w:Run(15)
+        eq(got, 1)
+        ola.sendCode = nil
+    end)
+
     test("bond points never go down, and the day counts only what fit under the cap", function()
         local w, ola = Guild({ { "Ola Nord", { 5159 } } })
         ola:Slash("adopter panda")

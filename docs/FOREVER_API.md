@@ -211,8 +211,10 @@ From AutoCompanion (written for Forever, in this AddOns folder):
 - **Showing a species' card** (2026-11-09, build 70862): `PetJournal_SelectSpecies(PetJournal, speciesID)` works for a
   pet you own (scrolls the list, shows the card). For one you don't own, which isn't in Forever's list, it left the
   card on the last pet viewed, unlike retail (where it ends in `PetJournal_ShowPetCardBySpeciesID`). JournalUI then
-  calls `PetJournal_ShowPetCardBySpeciesID` itself and logs the card's species after each call; whether that works
-  on Forever is unverified.
+  calls `PetJournal_ShowPetCardBySpeciesID` itself and logs the card's species after each call. **It works**
+  (2026-12-12, build 71346: the pet frame's click on an owned Wild Chicken, which Forever's list hides:
+  `PetJournal_SelectSpecies` threw inside Blizzard_PetCollection.lua:165, `foundFrame` nil, caught by our pcall;
+  `PetJournal_ShowPetCardBySpeciesID(5069)` then showed its card).
 - **Animating the pet on the card** (2026-11-10, `/dp probe anim`): the actor is
   `PetJournalPetCard.modelScene:GetActorByTag("unwrapped")`. It has `SetAnimation` and `GetAnimation`, but **no
   `HasAnimation`**, and `SetAnimation` takes any id without an error, so code can't tell what a model has from the call
@@ -274,6 +276,14 @@ From AutoCompanion (written for Forever, in this AddOns folder):
 - `C_ChatInfo.SendAddonMessage(prefix, msg, chatType, target)` returns `Enum.SendAddonMessageResult`:
   0 Success (only means queued), 3 AddonMessageThrottle, 5 NotInGroup, 8 ChannelThrottle, 10 NotInGuild,
   11 AddOnMessageLockdown (when it applies is undocumented; log it if seen), 12 TargetOffline.
+  **Seen 2026-12-12** (build 71346, a 5-man raid group in Blackrock Spire): 11 on GUILD and RAID sends while we were
+  *out* of combat, between the group's pulls and right after a login inside the instance, for 25 to 40 s or more,
+  three times in an hour. Never seen in the open world. Comm's 20 tries a second apart ran out and gave up a HELLO,
+  two BONDs and a PLAY. The client has `C_ChatInfo.InChatMessagingLockdown`,
+  `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted`, `C_RestrictedActions.IsAddOnRestrictionActive(type)` and
+  `Enum.AddOnRestrictionType` (Combat 0, Encounter 1, ChallengeMode 2, PvPMatch 3, Map 4, Chat 5): which one was
+  active is unknown yet. Since 2026-12-13 Comm waits a lockdown out of combat out (a try every 10 s, 5 minutes in
+  all), and Dev/Lockdown.lua logs every one of those answers when a chunk first meets one and when it goes.
 - Throttle: **per prefix, 10 messages, +1 per second**, all chat types. The server may change these. Too much data
   across prefixes can disconnect. Always pace sends (`ns.Comm` paces its own outbox; ChatThrottleLib went 2026-11-12).
 - Chat types: PARTY, RAID, INSTANCE_CHAT, GUILD, OFFICER, WHISPER. No CHANNEL broadcast assumed.

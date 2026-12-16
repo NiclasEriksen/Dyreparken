@@ -38,8 +38,12 @@ local ns = select(2, ...)
 --  * Trial/Veteran accounts cannot send addon messages at all.
 --  * SendAddonMessage may return AddOnMessageLockdown (11); when it applies
 --    isn't documented. We log result codes so we can find out, and retry it (after the fight, in one).
+--    Out of our own fight it lasted 25-40 s and more in a dungeon (2026-12-12, Blackrock Spire, between the
+--    group's pulls and after a login there): 20 tries a second apart gave up a HELLO, two BONDs and a PLAY. A
+--    lockdown out of combat is waited out instead: a try every LOCKDOWN_WAIT seconds, LOCKDOWN_MAX in all.
 --  * Anyone can send anything: treat every message as untrusted input.
 ---@class Dyreparken.Comm
+---@field tap fun(what: string, kind: string, channel: string, seconds: number)? Dev/Lockdown.lua's (a release leaves it nil): "lockdown" when a chunk first meets one, "over" when it goes after one, "gaveup" when it waited too long
 local Comm = {}
 ns.Comm = Comm
 
@@ -72,6 +76,7 @@ local sent = 0 -- messages queued: each chunk carries its message's number
 -- same chunk again later (the throttles; a lockdown, after the fight). Anything else, or a throw: the rest of
 -- that message goes too, since it can't be put together.
 Comm.RETRIES = 20 -- tries for one chunk before its message is given up
+Comm.LOCKDOWN_WAIT, Comm.LOCKDOWN_MAX = 10, 300 -- a lockdown out of combat: a try every 10 s, for 5 minutes
 local function Busy(codes, result)
     return codes and (result == codes.AddonMessageThrottle or result == codes.ChannelThrottle
         or result == codes.AddOnMessageLockdown)
@@ -100,7 +105,22 @@ function Drain()
         if not c.dead then
             tokens = tokens - 1
             local ok, result = pcall(C_ChatInfo.SendAddonMessage, PREFIX, c.text, c.channel, c.target)
-            if ok and Busy(codes, result) then
+            local lockdown = ok and codes and result == codes.AddOnMessageLockdown
+            if lockdown and not ns.InCombat() then
+                local t = GetTime()
+                if not c.locked then
+                    c.locked = t
+                    if Comm.tap then Comm.tap("lockdown", c.kind, c.channel, 0) end
+                end
+                if t - c.locked < Comm.LOCKDOWN_MAX then
+                    ns.Log("Comm", "lockdown (code 11) out of combat; trying again in %d s", Comm.LOCKDOWN_WAIT)
+                    waiting = true
+                    C_Timer.After(Comm.LOCKDOWN_WAIT, Drain)
+                    return
+                end
+                if Comm.tap then Comm.tap("gaveup", c.kind, c.channel, t - c.locked) end
+                GiveUp(c, ("a lockdown for %d s"):format(t - c.locked))
+            elseif ok and Busy(codes, result) then
                 c.tries = (c.tries or 0) + 1
                 if c.tries <= Comm.RETRIES then
                     -- Keep it first in line; try again once a token has come back (a lockdown: after the fight).
@@ -115,8 +135,9 @@ function Drain()
                 GiveUp(c, ("still busy after %d tries (code %s)"):format(Comm.RETRIES, tostring(result)))
             elseif not ok or not Delivered(codes, result) then
                 GiveUp(c, ok and ("code " .. tostring(result)) or result)
-            elseif c.cb then
-                c.cb(c.kind, true)
+            else
+                if c.locked and Comm.tap then Comm.tap("over", c.kind, c.channel, GetTime() - c.locked) end
+                if c.cb then c.cb(c.kind, true) end
             end
         end
         outbox[first], first = nil, first + 1
