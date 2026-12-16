@@ -102,8 +102,8 @@ Treasure.INSIDE = {
     ["Ahn'Qiraj"] = { "ahnqiraj", I .. "INV_Misc_AhnQirajTrinket_01" },
     ["Naxxramas"] = { "naxxramas", I .. "INV_Stone_13" },
     ["Warsong Gulch"] = { "warsong", I .. "INV_BannerPVP_01" },
-    ["Arathi Basin"] = { "arathibasin", I .. "INV_Misc_Horseshoe_01" },
-    ["Alterac Valley"] = { "alteracvalley", I .. "INV_Misc_Bell_02" },
+    ["Arathi Basin"] = { "arathibasin", I .. "Ability_Mount_RidingHorse" },
+    ["Alterac Valley"] = { "alteracvalley", I .. "INV_Misc_Bell_01" },
 }
 -- The goblin towns are sub-zones (GetSubZoneText): looked up before the zone. Not in treasure:zones either.
 Treasure.SUBZONES = {
@@ -136,7 +136,7 @@ Treasure.ACTS = {
     rep = { "seal", I .. "INV_Scroll_03" },
     cuddle = { "heartstone", I .. "INV_ValentinesCandy" },
     chat = { "joke", I .. "INV_Misc_Note_02" },
-    dive = { "starfish", I .. "INV_Misc_StarFish_01" },
+    dive = { "starfish", I .. "INV_Misc_Shell_02" },
     nap = { "moss", I .. "INV_Misc_Herb_02" },
     rested = { "yarn", I .. "INV_Fabric_Wool_01" },
     hearth = { "cork", I .. "INV_Drink_04" },
@@ -163,7 +163,7 @@ Treasure.FAMILY = {
     frog = { "fly", I .. "INV_Misc_Food_04" },
     snake = { "shedskin", I .. "INV_Misc_MonsterScales_15" },
     reptile = { "sunstone", I .. "INV_Stone_04" },
-    spirit = { "spark", I .. "Spell_Holy_SpiritHeal" },
+    spirit = { "spark", I .. "Spell_Fire_Fire" },
     ooze = { "halfdone", I .. "INV_Misc_Slime_01" },
     bear = { "honeycomb", I .. "INV_Misc_Food_08" },
     wolf = { "stick", I .. "INV_Misc_Branch_01" },
@@ -191,6 +191,8 @@ for _, list in ipairs({ Treasure.ZONES, Treasure.INSIDE, Treasure.SUBZONES, Trea
         ICON[t[1]] = t[2]
     end
 end
+-- (2026-12-16, /dp probe treasure in game: Bell_02, Horseshoe_01, Spell_Holy_SpiritHeal and StarFish_01 missing; three
+-- swapped for icons the probe found, the horse's still a guess)
 -- (the names are from memory, 2026-12-07: one the client lacks shows a red question mark; it gets the box instead,
 -- logged once. "/dp probe treasure" lists the missing ones.)
 Treasure.FALLBACK = I .. "INV_Box_01"

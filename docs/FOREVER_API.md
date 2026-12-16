@@ -744,6 +744,12 @@ level 34, in Grom'gol, with their own Brown Prairie Dog out and targeted.
 - **Racials**: a Tauren knows Plainsrunning (1259918, Forever's own), War Stomp (20549), Endurance (20550) and
   Cultivation (20552) (`IsPlayerSpell`). The other races are unchecked.
 
+## Icon files (`/dp probe treasure`, 2026-12-16, build 1.60.1)
+
+- `GetFileIDFromPath("Interface\\Icons\\<name>")` is nil for these four: `INV_Misc_Bell_02`, `INV_Misc_Horseshoe_01`,
+  `Spell_Holy_SpiritHeal` (also the second candidate of the spirit family's achievement icon) and `INV_Misc_StarFish_01`.
+  Every other treasure icon in Menagerie/Treasure.lua as of v0.13.0 exists, the ones marked unverified there included.
+
 ## Kills (2026-11-27, solo, Western Plaguelands)
 
 `PARTY_KILL` fires solo, once for each kill (2 in a two-mob pull); once a kill counted 0 (a DoT finishing after the
