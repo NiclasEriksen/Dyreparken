@@ -156,6 +156,37 @@ return function(test, H)
         eq(kari.ns.DB:Guild().owns["Ola Nord"].s, "5159")
         eq(ola.ns.DB:Guild().owns["Ola Nord"].s, "5159")
     end)
+    -- 2026-12-17, from the log: a guildmate's login was answered with a whole SYNC whenever someone had points earned
+    -- since their last BOND (sent at most half an hour after a gain). Our own bonds are digested as the guild last
+    -- had them (Sync.Seen): points on their way start no SYNC; one who missed them still gets them.
+    test("points not yet sent start no SYNC at a login; one who missed the BOND gets a SYNC", function()
+        local w, ola, kari = H.Setup{ ola = { 46 }, kari = { 5159 }, journal = true }
+        kari:Slash("adopter panda"); w:Run(5)
+        w:Run(kari.ns.Config.SYNC_GAP + 60) -- (every SYNC of the login done)
+        local function Syncs(m)
+            local n = 0
+            for i = m + 1, #w.wire do if w.wire[i].kind == "SYNC" then n = n + 1 end end
+            return n
+        end
+        local p0 = kari:Points("s:5159")
+        kari.ns.Bond:Add(30, "s:5159") -- (past a fine step: waiting for the lazy BOND)
+        ok(kari:Points("s:5159") > p0)
+        local m = w:Mark()
+        ola:Reload(); w:Run(60)
+        eq(Syncs(m), 0, "Ola's login: Kari's client agrees, though Ola hasn't her points yet")
+        -- The BOND goes out within the half hour, and Ola has them.
+        w:Run(1800)
+        eq(ola.ns.Registry:Life("s:5159", "Kari Berg").p, kari:Points("s:5159"))
+        -- Ola missed the next one: at her login Kari's client sends what she lacks.
+        kari.ns.Bond:Add(30, "s:5159")
+        w.drop = function(msg, r) return r.name == "Ola Nord" and msg.k == "BOND" end
+        w:Run(1800)
+        w.drop = nil
+        no(ola.ns.Registry:Life("s:5159", "Kari Berg").p == kari:Points("s:5159"), "missed")
+        ola:Reload(); w:Run(kari.ns.Config.SYNC_GAP + 60)
+        eq(ola.ns.Registry:Life("s:5159", "Kari Berg").p, kari:Points("s:5159"), "a SYNC brought it")
+    end)
+
     -- Dev/SyncDiff.lua (2026-12-11, the log: a member's SYNC at every login, "still differs" saying nothing of where).
     test("a SYNC that leaves us apart: the debug log names what differs, and why we don't take theirs", function()
         local w, ola, kari = H.Setup{ ola = { 46 }, kari = { 5159 }, journal = true }
@@ -165,6 +196,7 @@ return function(test, H)
         -- Kari's client keeps loyalty points no peer takes (past what time allows): her fine digest never matches.
         local e = kari.ns.DB:Guild().life["s:5159"]["Kari Berg"]
         e.lp = e.p + 1e9
+        kari.ns.DB:Guild().sent = {} -- (nothing sent yet: her digest counts the entry as it is, Sync.Seen)
         ola:Reload()
         w:Run(60)
         local lines = ola:Log("diff Kari Berg")

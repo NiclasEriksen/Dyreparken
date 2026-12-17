@@ -96,10 +96,19 @@ Sync.TABLES = {
     -- The finer digest (`fine`, HELLO's and SYNC's d2, 2026-12-06): by Sync.FINE_STEP points and Sync.FINE_LOYAL
     -- loyalty points instead, so points lost in a crash come back from the guild at the next login, not only a
     -- whole level (IDEAS, known limits). Beside the old one, which older clients go on comparing.
+    -- Our own bonds are digested as the guild last had them (Sync.Seen, 2026-12-17).
     { wire = "b", part = 3, nested = true, source = function() return R:AdoptedLife() end, valid = R.ValidBond,
-        merge = function(key, carer, e, from) return R:MergeLife(key, carer, e, from) end,
-        digest = function(key, carer, e) return "b" .. key .. "\31" .. carer .. "\31" .. ns.Bond:Level(e.p) end,
+        merge = function(key, carer, e, from)
+            local changed = R:MergeLife(key, carer, e, from)
+            if changed and carer == ns.PlayerKey() then Sync.MarkSeen(key) end -- (ours, back from a peer)
+            return changed
+        end,
+        digest = function(key, carer, e)
+            e = Sync.Seen(key, carer, e)
+            return "b" .. key .. "\31" .. carer .. "\31" .. ns.Bond:Level(e.p)
+        end,
         fine = function(key, carer, e)
+            e = Sync.Seen(key, carer, e)
             return "b" .. key .. "\31" .. carer .. "\31" .. math.floor(e.p / Sync.FINE_STEP) .. "\31"
                 .. math.floor((e.lp or 0) / Sync.FINE_LOYAL)
         end,
@@ -107,6 +116,32 @@ Sync.TABLES = {
 }
 
 Sync.FINE_STEP, Sync.FINE_LOYAL = 25, 100
+
+-- Our own bond, as the guild last had it (2026-12-17, from the log: a guildmate's login was answered with a whole SYNC
+-- whenever either side had points earned since its last BOND, which goes out at most PUBLISH_AFTER after a gain;
+-- the SYNC only brought points already on their way). What we last sent (BOND, SYNC) or took back from a peer is
+-- kept, g.sent, and our digest counts that, so a login sees us agree; the points still go out as before (a level at
+-- once, the rest within half an hour, the login's publish). Never ahead of what we hold: a copy from before a
+-- crash, or none, and the digest is what we hold.
+local function Sent(create)
+    local g = ns.DB:Guild()
+    if not g then return nil end
+    local me = ns.PlayerKey()
+    if create then g.sent[me] = g.sent[me] or {} end
+    return g.sent[me]
+end
+function Sync.Seen(key, carer, e)
+    if carer ~= ns.PlayerKey() then return e end
+    local mine = Sent()
+    local s = mine and mine[key]
+    if not (s and s.p <= e.p and (s.lp or 0) <= (e.lp or 0)) then return e end
+    return s
+end
+function Sync.MarkSeen(key)
+    local e = R:Life(key, ns.PlayerKey())
+    local mine = e and Sent(true)
+    if mine then mine[key] = { p = e.p, lp = e.lp } end
+end
 
 -- Adler-32 of a canonical listing of every store. fine: the finer one (d2: rows' `fine` where they have one).
 function Sync:Digest(fine)
@@ -174,7 +209,12 @@ local function SendFull()
     if #parts > #byPart then ns.Log("Sync", "SYNC in %d parts (a part was too big for one)", #parts) end
     for i, msg in ipairs(parts) do
         msg.i, msg.of = i, #parts
-        if i == #parts then msg.d, msg.d2 = Sync:Digest(), Sync:Digest(true) end
+        if i == #parts then
+            for key, byCarer in pairs(R:AdoptedLife()) do -- (ours in it: the guild has it now)
+                if byCarer[ns.PlayerKey()] then Sync.MarkSeen(key) end
+            end
+            msg.d, msg.d2 = Sync:Digest(), Sync:Digest(true)
+        end
         if not ns.Comm:Send("SYNC", msg, "GUILD") then ns.Log("Sync", "SYNC part %d of %d not sent", i, #parts) end
     end
 end
@@ -488,6 +528,7 @@ function Sync:Init()
     end)
     ns.Bus:On("MY_BOND", function(key, e)
         ns.Comm:Send("BOND", { pet = key, e = e }, "GUILD")
+        Sync.MarkSeen(key)
     end)
     ns.Bus:On("MY_NAME", function(key, e)
         ns.Comm:Send("NICK", { pet = key, e = e }, "GUILD")

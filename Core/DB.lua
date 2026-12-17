@@ -78,6 +78,7 @@ local GUILD_DEFAULTS = {
     story = {},   -- [petKey] = its story as this client saw it (Menagerie/Story.lua; local, never sent)
     loyal = {},   -- [carer] = { [petKey] = loyalty points } (Bond:Loyalty, from bond level 7; local, never sent yet)
     rosterHeld = nil, -- { at, owners = { [owner] = true } }: a roster batch held back as too big (Registry:CheckRoster; local)
+    sent = {},    -- [carer] = { [petKey] = { p, lp } }: our own bonds as the guild last had them (Sync.Seen; local, never sent)
 }
 
 local CHAR_DEFAULTS = {
