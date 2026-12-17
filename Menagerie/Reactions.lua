@@ -35,7 +35,7 @@ Reactions.TOTEMS, Reactions.TOTEM_SPAN = 4, 30 -- a whole garden: four totems wi
 local now = GetTime
 -- What a row needs to remember a moment (this session): the times of a warrior's stances, a paladin's bubble.
 local times = { stance = {}, totem = {} }
-local quiet = {} -- row id -> the day its "said today" was logged
+local quiet = {} -- row id and reason -> the day it was last logged
 local function Within(list, span, n)
     local t = now()
     while list[1] and t - list[1].t > span do table.remove(list, 1) end
@@ -320,9 +320,11 @@ function Reactions:OnSense(kind, s)
     for _, row in ipairs(self.mine or {}) do
         if row.on == kind and Named(row, s.name) then
             local why = self:Try(row, s, key)
-            -- ("said today" once a row a day: every totem after the first wrote it twice, 2026-11-15)
-            if why == "said today" then
-                if quiet[row.id] == ns.Today() then why = nil else quiet[row.id] = ns.Today() end
+            -- (each reason once a row a day: every totem after the first wrote "said today" twice, 2026-11-15; a
+            -- shaman's totems and Purge wrote "not today" and "not its moment" 450 times in two days, 2026-12-17)
+            if why then
+                local id = row.id .. "\31" .. why
+                if quiet[id] == ns.Today() then why = nil else quiet[id] = ns.Today() end
             end
             -- (a zone row's "no pet out" or "not its moment" is every zone change: 100-250 lines a session, 2026-11-24)
             if kind == "zone" and (why == "no pet out" or why == "not its moment") then why = nil end

@@ -47,8 +47,9 @@ quirks. When you learn something new about the client, add it there with the dat
   **Read it with `luajit tools/log.lua`** (`-h`: the newest session by default, `--sessions`, `-m/-x` modules, `-g`
   text, `--summary`, `--errors`, `--dump api.glance`, `--db settings`, `--at 22:08` the lines around a time, `--rate`). Each login writes a `Session start` line first of all, and a
   `Session settled` one (zone, guild, pets) 10 s on; a line repeated right after itself becomes " (xN)";
-  `/dp debug mute <Module>` silences a noisy one. `Moves.step` (every animation played) and `Sense.cast` (every cast
-  seen) are quiet until `/dp debug unmute` (`Debug.QUIET`; `/dp probe sense` hears casts). Everything printed is
+  `/dp debug mute <Module>` silences a noisy one. `Moves.step` (every animation played), `Sense.cast` (every cast
+  seen), `Fight` (the pet frame's fight moves) and `Moves.often` (the plans of jumps and fight moves; 2026-12-17: with
+  Fight, 3000 of the 8000 lines) are quiet until `/dp debug unmute` (`Debug.QUIET`; `/dp probe sense` hears casts). Everything printed is
   logged as `Chat`, with the line's key when `ns.PickLine` chose it (`-m Chat`: what the player was told).
 - `luajit tools/lines.lua egg.stup --pet 70` (or `--traits a,b`, `--class`, `--race`, `--all`): every text a pet can
   say for a line, by its nature, through the real ns.Lines and Moments.ByNature; for editing Locale/nb.lua.

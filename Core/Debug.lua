@@ -30,6 +30,10 @@ ns.Debug = Debug
 Debug.QUIET = {
     ["Moves.step"] = true, -- each animation played (the plan before it is in Moves)
     ["Sense.cast"] = true, -- each cast the cast sensor saw (Reactions logs what it made of them)
+    -- (2026-12-17, the log: the pet frame's fight moves and its jumps with you were 3000 of the 8000 lines, and the
+    -- ring held 16 hours)
+    ["Fight"] = true, -- each time the pet frame's pet joins a fight, and what it does
+    ["Moves.often"] = true, -- the plans of the moves that come all the time (Moves.OFTEN: a jump, a fight's)
 }
 
 local buf -- DyreparkenDebugDB.lines, bound by Debug:Init

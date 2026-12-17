@@ -188,6 +188,8 @@ function Moves.Fit(box, fit)
     return scale, fit.floor - scale * math.min(box.low, 0)
 end
 Moves.T = { down = 1.2, up = 1.4, happy = 2, cheer = 2.5, dead = 4, attack = 1.5, cower = 1.5 } -- how long each one-off plays
+-- Plans that come all the time, logged under a quiet module of their own (Debug.QUIET: /dp debug unmute Moves.often).
+Moves.OFTEN = { jump = true, attack = true, cower = true }
 
 -- How long a one-off plays on this pet: as measured (Data/AnimLengths.lua, /dp probe lengths), else
 -- the fixed time. (2026-11-11: with a fixed 2 s, a pet froze on the end of a 1.1 s hop.)
@@ -1144,7 +1146,7 @@ function Moves.NewStage(name, opts)
             for _, s in ipairs(steps) do
                 parts[#parts + 1] = tostring(s[1]) .. (s[2] and ("/%.1fs"):format(s[2]) or "") .. (s[3] and "p" or "")
             end
-            ns.Log("Moves", "%s %s: %s [%s] mode %s", name, tostring(shown.key), why or "steps", table.concat(parts, " > "),
+            ns.Log(Moves.OFTEN[why] and "Moves.often" or "Moves", "%s %s: %s [%s] mode %s", name, tostring(shown.key), why or "steps", table.concat(parts, " > "),
                 tostring(shown.mode))
         end
         timers:Cancel()
