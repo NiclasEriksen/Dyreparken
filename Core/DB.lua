@@ -44,6 +44,7 @@ local ACCOUNT_DEFAULTS = {
         chatter = "normal", worldHearts = true, cardParticles = "all", cardMoves = true, celebrate = true, petSounds = true,
         petFrame = false, petFrameArt = false, -- (the pet frame and its background and border: off unless chosen, PetFrame.lua)
         petFrameCombat = false, petFrameFade = false, petFrameAlpha = 0.25, -- (hidden in combat; faded when nothing happens, to this)
+        petFrameLocked = true, -- (off: dragged and sized where it is, as in Edit Mode, 2026-12-17)
         achOthers = true, -- guildmates' achievement lines (2026-11-19, the user: a box of its own, not the chatter's)
         chatFrame = "1", -- the chat window our lines go to (ns.Print; a window gone: the main one)
     },

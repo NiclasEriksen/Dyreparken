@@ -268,6 +268,41 @@ return function(test, H)
         eq(ola.env.DyreparkenPetFrameButton:GetScale(), 0.7)
     end)
 
+    -- 2026-12-17, the user: the frame couldn't be moved; only Edit Mode moved it. Unlocked in the settings, it's dragged
+    -- and sized where it is, as in Edit Mode; locked again, a click opens the card.
+    test("its place unlocked in the settings: dragged and sized where it is; locked, the click is back", function()
+        local w, ola, PF = Setup(14)
+        w:Run(1)
+        local f, b, env = ola.env.DyreparkenPetFrame, Button(ola), ola.env
+        ok(b:IsShown()); no(f.edit:IsShown())
+        ola:OpenJournal()
+        ola.ns.Settings:Open()
+        local box = ola:Page("Innstillinger"):Labeled(ola.ns.L["settings.petframelock"])
+        box:Click()
+        eq(ola.ns.DB.global.settings.petFrameLocked, false)
+        ok(f.edit:IsShown(), "highlighted as in Edit Mode")
+        no(b:IsShown(), "the secure button out of the way")
+        f.click.scripts.OnDragStart(f.click)
+        f:ClearAllPoints(); f:SetPoint("TOPLEFT", env.UIParent, "TOPLEFT", 60, -70)
+        f.click.scripts.OnDragStop(f.click)
+        eq(table.concat(ola.ns.DB.char.petFrame, " "), "TOPLEFT TOPLEFT 60 -70 1")
+        f.click.scripts.OnMouseWheel(f.click, 1)
+        eq(f:GetScale(), 1.05, "the wheel sizes it")
+        -- Edit Mode's ending leaves it unlocked.
+        PF:EditMode(true); PF:EditMode(false)
+        ok(f.edit:IsShown(), "still unlocked")
+        -- Unlocked survives a reload, and a frame built after it.
+        ola:Reload(); w:Run(15)
+        f, b = ola.env.DyreparkenPetFrame, Button(ola)
+        ok(f.edit:IsShown(), "unlocked after a reload")
+        no(b:IsShown())
+        ola:OpenJournal()
+        ola.ns.Settings:Open()
+        ola:Page("Innstillinger"):Labeled(ola.ns.L["settings.petframelock"]):Click()
+        no(f.edit:IsShown(), "locked")
+        ok(b:IsShown(), "the click opens the card again")
+    end)
+
     -- In combat attributes can't change: the click does what the micro button does, and the card shows after.
     test("a click in combat: the window opens or closes as by the micro button, nothing blocked, the card after the fight", function()
         local w, ola, PF = Setup(14)

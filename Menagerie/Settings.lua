@@ -19,6 +19,7 @@ local ns = select(2, ...)
 --   petSounds      a click on the pet on its card plays its own sound (2026-11-16, on by default: Cuddle)
 --   petFrame       the pet frame on screen (off by default; placed and sized in Edit Mode: PetFrame.lua)
 --   petFrameArt    its background and border (off by default: it floats)
+--   petFrameLocked its place locked (on by default); off, it's dragged and sized where it is, as in Edit Mode (2026-12-17)
 --   petFrameCombat hidden in combat; petFrameFade faded to petFrameAlpha (0.25) when nothing happens (2026-11-11)
 --   hideUnknown    Parken shows a pet nobody in the guild has as a question mark (2026-11-15, on by default)
 -- Modules read them with Settings:On(key) / Settings:Get(key).
@@ -82,6 +83,10 @@ local SECTIONS = {
         { key = "settings.petframeart", get = function() return ns.Settings:Get("petFrameArt") == true end,
             set = function(v) Set("petFrameArt", v); ns.PetFrame:Apply() end,
             needs = function() return ns.PetFrame:Enabled() end }, -- (greyed and indented while the frame is off)
+        -- (2026-12-17, the user: the frame couldn't be moved; only Edit Mode moved it, and nothing said so)
+        { key = "settings.petframelock", get = function() return ns.Settings:Get("petFrameLocked") ~= false end,
+            set = function(v) Set("petFrameLocked", v); ns.PetFrame:Apply() end,
+            needs = function() return ns.PetFrame:Enabled() end },
         { key = "settings.petframecombat", get = function() return ns.Settings:Get("petFrameCombat") == true end,
             set = function(v) Set("petFrameCombat", v); ns.PetFrame:Apply() end,
             needs = function() return ns.PetFrame:Enabled() end },

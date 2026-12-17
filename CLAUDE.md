@@ -391,7 +391,8 @@ Menagerie/         Pets (journal access, pet keys, OutKey: the pet out now, prob
                    anchored to it, so the frame stays unprotected; a state driver hides it in combat with petFrameCombat;
                    hidden in Edit Mode; in combat a click toggles the window and the card waits for the fight's end:
                    JournalUI:ShowWhenOpen/AfterCombat; read the header of its click section); placed and sized (mouse
-                   wheel) in Blizzard's Edit Mode, char.petFrame),
+                   wheel) in Blizzard's Edit Mode, or anywhere with its place unlocked in the settings (petFrameLocked,
+                   2026-12-17), char.petFrame),
                    Settings (the settings page: a SidePage with no tab, opened by a cog in the Collections window's title
                    bar, shown on the pets, Parken, Prestasjoner and itself, "Tilbake" back to the page it came from
                    (2026-11-15); five sections on faint panels in two even columns within the page (Settings.SECTIONS,
@@ -400,7 +401,7 @@ Menagerie/         Pets (journal access, pet keys, OutKey: the pet out now, prob
                    the waits and halves every chance; many a third of the waits (an egg's stays) and half again the lines' chances,
                    not the eggs': Settings.CHATTER, Moments:Every; account migration 14 from chatLines),
                    worldHearts, cardParticles all/few/none, cardMoves, celebrate, hideUnknown ("Ukjente dyr som spørsmålstegn", on by default: Parken's
-                   question marks), and the pet frame's (petFrame, petFrameArt,
+                   question marks), and the pet frame's (petFrame, petFrameArt, petFrameLocked,
                    petFrameCombat, petFrameFade, petFrameAlpha); modules ask Settings:On(key)),
                    Bond (the bond score between a carer and their pet: levels, daily points, seeding; data in
                    g.life, see Registry.lua; docs/PET_LIFE.md. Data only, it prints nothing: BOND_LEVEL, BOND_FULL,

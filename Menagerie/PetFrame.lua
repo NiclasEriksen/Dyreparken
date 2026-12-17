@@ -223,6 +223,7 @@ function PF:Build()
         rest = function(key) return PF.afk and ns.Moves:For(key, "sleep") and "sleep" or nil end,
     })
     self:Place()
+    if self.editing then self:EditLook() end -- (unlocked before it was built)
     return f
 end
 
@@ -580,7 +581,7 @@ function PF:Refresh()
         self.stage:Update(f, nil)
         if self.key and self.actor then Call(self.actor, "ClearModel") end -- (Edit Mode's empty frame: no pet in it)
         self.key, self.points = nil, nil
-        if self.editing then
+        if self.editMode then -- (Edit Mode's place for it; unlocked, a frame with no pet stays hidden)
             f.name:SetText(L["petframe.name"]); f.bar:Hide(); f:Show()
         else
             f:Hide()
@@ -599,7 +600,7 @@ function PF:Refresh()
         self:Load(key)
     end
     f.name:SetText(ns.Registry:NameOf(key)) -- (its day's mark: PF:Day, once its bond is read)
-    if self.combat and not self.editing then -- (Settings: petFrameCombat)
+    if self.combat and not self.editMode then -- (Settings: petFrameCombat)
         self.stage:Update(f, nil) -- (else it walked and jumped with you on the hidden actor; posed anew after)
         return f:Hide()
     end
@@ -1037,6 +1038,7 @@ end
 
 -- Settings: turned on or off, or another size.
 function PF:Apply()
+    self:Movable()
     if self:Enabled() then
         self:On()
         self:Combat()
@@ -1047,23 +1049,35 @@ function PF:Apply()
     end
 end
 
+-- Moved and sized where it is: in Blizzard's Edit Mode, or with its place unlocked (Settings: petFrameLocked, 2026-12-17).
 function PF:EditMode(on)
-    self.editing = on or nil
+    self.editMode = on or nil
+    ns.Log("PetFrame", "edit mode %s", on and "on" or "off")
+    self:Movable()
+end
+function PF:Movable()
+    local on = self:Enabled() and (self.editMode or ns.Settings:Get("petFrameLocked") == false) or nil
+    if on == self.editing then return end
+    self.editing = on
     if not self.frame then return end
-    local f = self.frame
-    f.edit:SetShown(on and true or false)
-    f.click:EnableMouseWheel(on and true or false)
-    if on then f.click:RegisterForDrag("LeftButton"); self:Label() else f.click:RegisterForDrag() end
+    self:EditLook()
     self:Refresh()
     self:Fade()
     self:Sync() -- (hidden while editing: drags and the wheel go to the frame)
+end
+-- The frame as it is while movable or not: the highlight, the drag and the wheel.
+function PF:EditLook()
+    local f, on = self.frame, self.editing
+    f.edit:SetShown(on and true or false)
+    f.click:EnableMouseWheel(on and true or false)
+    if on then f.click:RegisterForDrag("LeftButton"); self:Label() else f.click:RegisterForDrag() end
 end
 
 -- Blizzard's Edit Mode tells addons when it opens and closes (verified on Forever, 2026-11-11).
 function PF:HookEditMode()
     local ER = rawget(_G, "EventRegistry")
     if not (ER and ER.RegisterCallback) then return end
-    ER:RegisterCallback("EditMode.Enter", function() if PF:Enabled() then PF:EditMode(true) end end, PF)
+    ER:RegisterCallback("EditMode.Enter", function() PF:EditMode(true) end, PF)
     ER:RegisterCallback("EditMode.Exit", function() PF:EditMode(false) end, PF)
 end
 
