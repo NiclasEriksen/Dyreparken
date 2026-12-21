@@ -691,6 +691,13 @@ tools/test/        harness.lua (the entry point: simulated clients + network; it
   on our client. A pre-login copy that changes our pet asks on the pet journal's page whether to keep it
   (char.ownChange, CardActions:AskOwnChange; keeping writes the old record again, date kept).
 
+- **Skøyer fleshed out** (2026-12-20, the user: players were confused by it): tull og tøys (its like, Tivolidyr's
+  too) counts more silly emotes (/bonk at anyone, /rofl, /chuckle, /cackle, /raspberry, /mock, /boggle, /burp, /fart),
+  a laugh of yours in any chat channel (haha, lol, xD, fleip...: Activity.Laughs, whole words), a rolled 1 and a fall
+  (relayed from their own sources: Activity's `from`), once a minute in all. Chat is heard only while the like is
+  wanted. A Skøyer has lines of its own: Quirks' egg fjas (a laugh, a bonk at someone else, a silly emote) and its
+  natures' lines in ener and stupliten.
+
 ## Open questions (ask the user before deciding)
 
 - Whisper targets with surnames ("First Surname") are unverified, so all replies go on the group/guild channel for now.

@@ -19,6 +19,9 @@ local ns = select(2, ...)
 -- consumers the engine costs nothing. The debug log wants everything, so
 -- `/dp debug on` shows every activity with its payload.
 --
+-- RELAYED: a source can also be fed by other activities (`from` and `relay`): tull og tøys counts a rolled 1
+-- and a fall, each read by a source of its own (2026-12-20). Those are watched while it is.
+--
 -- DEGRADES, NEVER BREAKS: an event the client lacks makes its sources
 -- unavailable (Activity:Available; achievements on them stay hidden). A
 -- filter that throws is logged once and switched off for the session.
@@ -130,6 +133,7 @@ local sources = {}      -- id -> source
 local wanted = {}       -- id -> { [owner] = true }
 local listening = {}    -- event (or "event@unit") -> { source, ... } currently registered
 local broken = {}       -- id -> true (switched off for this session)
+local relays = {}       -- id -> { source fed by it (its `from`), ... }
 local unavailable = {}  -- id -> true (an event the client lacks)
 local ENGINE = { name = "Activity" } -- our owner key for ns.Events (its name for /dp probe perf)
 -- Unit events (a source with `unit`) are registered for that unit only (ns.Events' unit hubs):
@@ -201,6 +205,19 @@ function Activity:Emit(id, n, extra, pet)
     end
     ns.Log("Activity", "%s +%d pet=%s mine=%s %s", id, n, tostring(key), tostring(mine), tostring(extra or ""))
     ns.Bus:Fire("ACTIVITY", id, n, key, mine, extra)
+    -- (a source fed by others: tull og tøys from a rolled 1 or a fall, 2026-12-20)
+    for _, src in ipairs(relays[id] or {}) do
+        local w = wanted[src.id]
+        if w and next(w) and not broken[src.id] then
+            local ok, n2, x = pcall(src.relay, id, n, extra)
+            if not ok then
+                broken[src.id] = true
+                ns.Log("Activity", "%s switched off: %s", src.id, tostring(n2))
+            elseif n2 then
+                self:Emit(src.id, n2, x, pet)
+            end
+        end
+    end
 end
 
 ------------------------------------------------------------------------------
@@ -209,10 +226,16 @@ end
 -- src: { id, events = { ... }, filter = fn(event, ...) -> n (or nil to
 -- skip), extra; hook = fn(fire) for sources driven by a function hook;
 -- start = fn() when it starts being watched; available = fn() -> bool;
--- when = "fight" (registered only in a fight, solo) or "peace" (only out of one) }
+-- when = "fight" (registered only in a fight, solo) or "peace" (only out of one);
+-- from = { id, ... } with relay = fn(id, n, extra) -> n, extra: fed by those activities too, watched while this one
+-- is (2026-12-20: tull og tøys counts a rolled 1 and a fall, each with sources of their own) }
 function Activity:Source(src)
     assert(self.KIND[src.id], "Activity:Source: declare " .. tostring(src.id) .. " in Activity.KINDS")
     sources[src.id] = src
+    for _, from in ipairs(src.from or {}) do
+        relays[from] = relays[from] or {}
+        table.insert(relays[from], src)
+    end
 end
 
 local function Run(src, event, ...)
@@ -293,6 +316,18 @@ end
 
 -- Register the game events the wanted sources need, and only those.
 function Update()
+    -- (a source's `from` is wanted while the source is: the source itself is their owner)
+    for id, src in pairs(sources) do
+        if src.from then
+            local on = wanted[id] and next(wanted[id]) and not broken[id] and true or nil
+            for _, from in ipairs(src.from) do
+                if on or (wanted[from] and wanted[from][src]) then
+                    wanted[from] = wanted[from] or {}
+                    wanted[from][src] = on
+                end
+            end
+        end
+    end
     local need = {}
     local conditional = false
     for id, owners in pairs(wanted) do

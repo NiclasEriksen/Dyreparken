@@ -156,19 +156,29 @@ end
 -- it: "/pet" alone ("You need to be petted.") isn't petting it.
 local DANCE = { "danc" }
 -- Silly ones (Skøyer, 2026-11-12): /laugh, /giggle, /joke and /silly, /cheer, /tickle, /flex, /chicken, /train.
-local FUN = { "^you laugh", "^you giggle", "^you tell a joke", "^you cheer", "^you tickle", "^you flex",
-    "cluck, chicken", "choo choo" }
+-- More (2026-12-20, the user: players were confused by Skøyer): /bonk at anyone, /rofl, /chuckle, /cackle,
+-- /raspberry, /mock, /boggle, /burp, /fart. Their enUS texts are from the classic client, unverified on Forever
+-- (Verify: fun<name>). { name, pattern }: the name goes in the activity's extra ("emote:rofl").
+Activity.FUN_EMOTES = { { "laugh", "^you laugh" }, { "giggle", "^you giggle" }, { "joke", "^you tell a joke" },
+    { "cheer", "^you cheer" }, { "tickle", "^you tickle" }, { "flex", "^you flex" }, { "chicken", "cluck, chicken" },
+    { "train", "choo choo" }, { "bonk", "^you bonk " }, { "rofl", "^you roll on the floor laughing" },
+    { "chuckle", "chuckle" }, { "cackle", "^you cackle" }, { "raspberry", "^you stick your tongue out" },
+    { "raspberry", "raspberr" }, { "mock", "^you mock" }, { "boggle", "^you boggle" }, { "burp", "belch" },
+    { "fart", "^you fart" } }
 local CUDDLE = { "^you pet ", "^you hug ", "^you cuddle ", "^you love ", "^you snuggle " }
 local function Matches(text, list)
     for _, pat in ipairs(list) do if text:find(pat) then return true end end
     return false
 end
+-- The kind of an emote of yours ("dance", "fun", "cuddle") and, for a silly one, which.
 function Activity.EmoteKind(text)
     text = Plain(text)
     if type(text) ~= "string" then return nil end
     local lower = text:lower()
     if Matches(lower, DANCE) then return "dance" end
-    if Matches(lower, FUN) then return "fun" end
+    for _, e in ipairs(Activity.FUN_EMOTES) do
+        if lower:find(e[2]) then return "fun", e[1] end
+    end
     if Matches(lower, CUDDLE) then
         local _, guid = ns.Pets:OutKey()
         local name = guid and ns.Pets:WorldName(guid)
@@ -181,16 +191,62 @@ end
 -- harsh"; jumps and chat are spaced as much in Bond.SPACED).
 -- (Server time, kept with the day's state: through a /reload too. A new day forgets it, a minute at most.)
 Activity.EMOTE_EVERY = 60
-for _, kind in ipairs({ "dance", "cuddle", "fun" }) do
+local function Spaced(kind)
+    local last, now = DaySet("emote"), ns.Now()
+    if last[kind] and now - last[kind] < Activity.EMOTE_EVERY then return false end
+    last[kind] = now
+    return true
+end
+for _, kind in ipairs({ "dance", "cuddle" }) do
     Activity:Source({ id = kind, events = { "CHAT_MSG_TEXT_EMOTE" }, filter = function(_, text, ...)
         if not Own((select(11, ...))) then return nil end
-        if Activity.EmoteKind(text) ~= kind then return nil end
-        local last, now = DaySet("emote"), ns.Now()
-        if last[kind] and now - last[kind] < Activity.EMOTE_EVERY then return nil end
-        last[kind] = now
+        if Activity.EmoteKind(text) ~= kind or not Spaced(kind) then return nil end
         return 1
     end })
 end
+
+-- Tull og tøys (Skøyer's and Tivolidyr's like; 2026-12-20, the user: "people seem a bit confused by it"): a silly
+-- emote, a laugh of yours in chat, a rolled 1 or a fall (those two from their own sources: `from`). All of it once a
+-- minute, as the emotes. extra: "emote:<name>", "laugh", "roll", "fall" (Quirks' egg fjas reads it).
+-- Your own chat lines in every channel (the user), only while the like or an egg wants it: say is busy in a city.
+-- A whisper you send has the other's name and GUID on it, so it's ours by its event.
+Activity.LAUGH_EVENTS = { "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID",
+    "CHAT_MSG_RAID_LEADER", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_GUILD",
+    "CHAT_MSG_OFFICER", "CHAT_MSG_WHISPER_INFORM" }
+-- A word of laughter, whole words only (lower case, the ends' punctuation off): haha, hehe, hihi and longer, lol,
+-- lmao, rofl, xd, :d, and the Norwegian fleip (fleipe, fleibe, fleibete: the user's).
+Activity.LAUGH_WORDS = { "^h[aei]h[aei][haei]*$", "^lo+l+$", "^lmf?a+o+$", "^rofl$", "^x+d+$", "^[:;=]%-?d+$", "^flei[pb]" }
+function Activity.Laughs(text)
+    text = Plain(text)
+    if type(text) ~= "string" then return false end
+    for word in text:lower():gmatch("%S+") do
+        word = word:gsub("^[%(\"'*]+", ""):gsub("[%.,!%?%)\"'*]+$", "")
+        if word ~= "" and Matches(word, Activity.LAUGH_WORDS) then return true end
+    end
+    return false
+end
+local funEvents = { "CHAT_MSG_TEXT_EMOTE" }
+for _, e in ipairs(Activity.LAUGH_EVENTS) do funEvents[#funEvents + 1] = e end
+Activity:Source({ id = "fun", events = funEvents, from = { "roll", "fall" },
+    filter = function(event, text, ...)
+        if event == "CHAT_MSG_TEXT_EMOTE" then
+            if not Own((select(11, ...))) then return nil end
+            local kind, name = Activity.EmoteKind(text)
+            if kind ~= "fun" or not Spaced("fun") then return nil end
+            if name == "bonk" then -- (at the pet out: Bonds:EmotedAt answers it, so its own name)
+                local _, guid = ns.Pets:OutKey()
+                local pet = guid and ns.Pets:WorldName(guid)
+                if pet and Plain(text):find(pet, 1, true) then name = "bonkpet" end
+            end
+            return 1, "emote:" .. name
+        end
+        if event ~= "CHAT_MSG_WHISPER_INFORM" and not Own((select(11, ...))) then return nil end
+        if not Activity.Laughs(text) or not Spaced("fun") then return nil end
+        return 1, "laugh"
+    end,
+    relay = function(id)
+        if Spaced("fun") then return 1, id end
+    end })
 
 -- Someone's emote at you (2026-12-06, the content pass §3): another player's /hug, /kiss, /wave, /bow or /cheer with
 -- you as its target, as the enUS client says it ("Kari hugs you."). extra: "kind\31who". Once a minute per kind, as

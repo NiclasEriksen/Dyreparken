@@ -393,7 +393,12 @@ Quirks.EGGS = {
     end },
     -- The pet makes fun of you (2026-11-10, the user's): a 1 of 100, two fish lost in a row.
     -- A need roll on loot has lines of its own too (the item lost or won), mixed in like a nature's (2026-12-15).
-    { id = "ener", delay = "now", on = "roll", always = true, chance = 0.5, test = function(ctx) return Quirks.Loot(ctx) end },
+    -- (a Skøyer's own lines since 2026-12-20, by nature, when the loot's aren't picked)
+    { id = "ener", delay = "now", on = "roll", always = true, chance = 0.5, traits = { "skoyer" }, test = function(ctx)
+        local loot = Quirks.Loot(ctx)
+        if loot._key then return loot end
+        return Quirks.ByNature(ctx)
+    end },
     { id = "fiskeflaks", delay = "now", on = "fishfail", chance = 0.5, test = function() return {} end },
     -- ... and is amazed (2026-11-11, the user's): a 100 of 100, an epic looted. Rare enough to come every time.
     { id = "hundre", delay = "now", on = "hundred", always = true, test = function(ctx) return Quirks.Loot(ctx) end },
@@ -561,9 +566,21 @@ Quirks.EGGS = {
     -- (2026-11-24, from the log: a big fall's line, then a small one's 5 s later. A small fall soon after a big
     -- one stays quiet: Quirks.FALL_QUIET.)
     { id = "stupliten", delay = "now", on = "fall", chance = function() return Quirks.FALL_SMALL end, daily = true,
+        traits = { "skoyer" }, -- (2026-12-20)
         test = function(ctx)
             if ctx.extra or (Quirks.bigFallAt and ns.Now() - Quirks.bigFallAt < Quirks.FALL_QUIET) then return nil end
-            return {}
+            return Quirks.ByNature(ctx)
+        end },
+    -- A Skøyer in on the joke (2026-12-20, the user: "people seem a bit confused by it"): your laugh in chat or a
+    -- silly emote (tull og tøys, its like), on a share of days; egg.fjas.laugh.N for a laugh, egg.fjas.bonk.N for a
+    -- /bonk at anyone but the pet (the pet's own answer is Bonds': emote:bonkpet), else egg.fjas.N. A roll and a fall have theirs
+    -- (ener, stup, stupliten). Only watched where the like is (watch = false: chat in every channel).
+    { id = "fjas", delay = "now", on = "fun", watch = false, chance = function() return Quirks.FJAS end, daily = true,
+        test = function(ctx)
+            if not HasTrait(ctx.key, "skoyer") or type(ctx.extra) ~= "string" then return nil end
+            if ctx.extra == "laugh" then return { _key = "egg.fjas.laugh" } end
+            if ctx.extra == "emote:bonk" then return { _key = "egg.fjas.bonk" } end
+            return ctx.extra:find("^emote:") and ctx.extra ~= "emote:bonkpet" and {} or nil
         end },
     -- Zeppelins and boats (Voyage.lua, 2026-11-12, the user): by trait, then family, else a plain one. A pet
     -- afraid of flying is afraid up there too.
@@ -651,6 +668,7 @@ Quirks.REUNION_DAYS, Quirks.REUNION_CHANCE = 3, 0.35 -- (gjensyn: Monday's pet b
 Quirks.REUNION_LONG, Quirks.REUNION_LEVEL = 14, 3 -- (gjensyn, certain: two weeks apart, a Venn or more)
 Quirks.SWAP_LEVEL = 2 -- (bytte: both pets)
 Quirks.WIPE_BOSS = 0.5 -- a wipe at a boss: the chance its line names it
+Quirks.FJAS = 0.5 -- a Skøyer's line at tull og tøys: on this share of days (rolled at the day's first)
 Quirks.WAKE_CHANCE = 0.15 -- the pet frame's pet woken after you were AFK: the chance of a line (egg "vaken")
 -- Lines by nature, from the egg's own lists (EGGS: traits, families): the first of its
 -- traits the pet has (egg.<id>.<trait>.N), then its families' (egg.<id>.<family>.N), else
