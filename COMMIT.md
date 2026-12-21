@@ -1,14 +1,14 @@
-# Dyreparken v0.13.2
+# Dyreparken v0.13.3
 
-<!-- The changelog players read for v0.13.2 (CurseForge, GitHub). Edit freely: reword, merge, reorder, drop. -->
-<!-- Lines like this one are left out. Commit it before tagging: release.yml uses it for v0.13.2 as written. -->
+<!-- The changelog players read for v0.13.3 (CurseForge, GitHub). Edit freely: reword, merge, reorder, drop. -->
+<!-- Lines like this one are left out. Commit it before tagging: release.yml uses it for v0.13.3 as written. -->
 <!-- Keep secrets out: no egg's or hidden achievement's name (CLAUDE.md, Releasing). -->
-<!-- through acd6d374c2de30b2e755d82295b8eb927c632f35 -->
+<!-- through cbff248e769f9d29b648e17d15043c29bc9e5b11 -->
 
 _Developed with the help of Claude (Anthropic)._
 
 <!-- Write a very short summary here first (the user, 2026-11-24): one or two sentences, "**In short:** ...". -->
-**In short:** The pet frame can now be moved and sized anywhere once its place is unlocked in the settings, and logging in sends less to the guild.
+**In short:** Skøyer pets find joy in more kinds of silliness, and switching dual spec no longer makes your pet talk about a trainer.
 
-- Logging in sends less to the guild: bond points still on their way no longer start a full sync
-- The pet frame can be unlocked in the settings, to drag it anywhere and size it with the mouse wheel
+- Switching dual spec no longer makes your pet talk about a trainer
+- Skøyer pets like more kinds of tull og tøys: more silly emotes, your laughter in chat, a rolled 1 and a fall, with lines of their own
