@@ -277,21 +277,35 @@ end
 -- The trainer: its window opening (PLAYER_INTERACTION_MANAGER_FRAME_SHOW with
 -- Enum.PlayerInteractionType.Trainer, 7 on Forever: /dp probe api feats, 2026-11-12), or "You have learned
 -- a new spell/ability: %s." in system chat (ERR_LEARN_SPELL_S/ABILITY_S are in the client; that it prints
--- them there is unverified). A visit's window and lines are one.
+-- them there: the log, 2026-12-17). A visit's window and lines are one.
+-- A dual-spec switch prints the same lines for the other spec's talents, right after ACTIVE_TALENT_GROUP_CHANGED
+-- (the log, 2026-12-17 and 20: the pet spoke of a trainer): lines within SWAP_QUIET of one aren't a visit, its
+-- window still is. Heard here too, so it holds when nobody watches specswap.
 local lastTrain
 local function TrainerType()
     local E = rawget(_G, "Enum")
     return E and E.PlayerInteractionType and E.PlayerInteractionType.Trainer or nil
 end
-ns.Activity:Source({ id = "train", events = { "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "CHAT_MSG_SYSTEM" },
-    filter = function(event, text)
+local function Swapped(now, before)
+    now, before = Plain(now), Plain(before)
+    if type(now) ~= "number" or now == before then return nil end
+    Feats.swapAt = GetTime()
+    return now
+end
+local function JustSwapped() return Feats.swapAt and GetTime() - Feats.swapAt < Feats.SWAP_QUIET end
+ns.Activity:Source({ id = "train",
+    events = { "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "CHAT_MSG_SYSTEM", "ACTIVE_TALENT_GROUP_CHANGED" },
+    filter = function(event, text, before)
         local name
-        if event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
+        if event == "ACTIVE_TALENT_GROUP_CHANGED" then
+            Swapped(text, before)
+            return nil
+        elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
             if Plain(text) ~= TrainerType() or TrainerType() == nil then return nil end
             name = "trainer"
         else
             text = Plain(text)
-            if type(text) ~= "string" then return nil end
+            if type(text) ~= "string" or JustSwapped() then return nil end
             for _, global in ipairs({ "ERR_LEARN_SPELL_S", "ERR_LEARN_ABILITY_S" }) do
                 local pattern = ns.Activity.FormatPattern(_G[global])
                 name = name or (pattern and text:match(pattern))
@@ -308,9 +322,8 @@ ns.Activity:Source({ id = "train", events = { "PLAYER_INTERACTION_MANAGER_FRAME_
 -- Dual spec (Forever: from level 40): ACTIVE_TALENT_GROUP_CHANGED (current, previous) is in the client.
 ns.Activity:Source({ id = "specswap", events = { "ACTIVE_TALENT_GROUP_CHANGED" },
     filter = function(_, now, before)
-        now, before = Plain(now), Plain(before)
-        if not ready or type(now) ~= "number" or now == before then return nil end
-        Feats.swapAt = GetTime()
+        now = Swapped(now, before)
+        if not (ready and now) then return nil end
         return 1, now
     end })
 
@@ -361,7 +374,7 @@ end
 ns.Activity:Source({ id = "respec", events = { "SPELLS_CHANGED", "TRAIT_CONFIG_UPDATED" },
     filter = function(event)
         if not ready then return nil end
-        local quiet = Feats.swapAt and GetTime() - Feats.swapAt < Feats.SWAP_QUIET
+        local quiet = JustSwapped()
         if event == "TRAIT_CONFIG_UPDATED" then
             local now = Feats.Ranks()
             local back = Feats.TakenBack(Feats.ranks, now)

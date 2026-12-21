@@ -249,6 +249,24 @@ return function(test, H)
         eq(Rewards(ola), 1, "only the feat gave a reward")
     end)
 
+    test("a dual-spec switch teaches the other spec's talents: not a trainer visit", function()
+        local w, ola, F = Setup()
+        local A = ola.ns.Activity
+        local function Swap(now, before)
+            ola:Fire("ACTIVE_TALENT_GROUP_CHANGED", now, before)
+            ola:Fire("CHAT_MSG_SYSTEM", "You have learned a new ability: Mana Tide Totem."); w:Run(1)
+        end
+        Swap(2, 1)
+        eq((A:Count("specswap")), 1); eq((A:Count("train")), 0, "the switch's own lines")
+        eq(ola:Eggs("trener"), 0)
+        -- At the trainer right after: the window is a visit, and the switch's lines didn't hold it back.
+        ola:Fire("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", 7); w:Run(1)
+        eq((A:Count("train")), 1)
+        w:Run(F.TRAIN_TOGETHER + 1)
+        ola:Fire("CHAT_MSG_SYSTEM", "You have learned a new spell: Fireball."); w:Run(1)
+        eq((A:Count("train")), 2, "later lines are a visit again")
+    end)
+
     test("the trainer's window is a visit; a reset in the talent frame is ranks taken back in one change", function()
         local w, ola, F = Setup()
         local A = ola.ns.Activity

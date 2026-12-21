@@ -475,7 +475,9 @@ level 34, in Grom'gol, with their own Brown Prairie Dog out and targeted.
     (`GetNumSpecializations` 1, spec group 1), the strings "Reset All Talents", "Left Tree / Right Tree", "You must
     be in a rest area to change talents", and "You must spend all available talent points to apply changes"
     (`ERR_TALENT_FAILED_UNSPENT_TALENT_POINTS`). `GetNumUnspentTalents()` 0 with every point spent.
-    Dual spec strings: "Primary/Secondary Talents - Active".
+    Dual spec strings: "Primary/Secondary Talents - Active". A switch fires `ACTIVE_TALENT_GROUP_CHANGED` (current,
+    previous), then "You have learned a new spell/ability" lines in `CHAT_MSG_SYSTEM` for the other spec's talents, in
+    the same moment (the log, 2026-12-17 and 20): those lines alone don't mean a trainer.
   - `Enum.PlayerInteractionType.Trainer` is 7; `PLAYER_INTERACTION_MANAGER_FRAME_SHOW` fires with the window's type.
 - **The new likes' sources** (2026-11-19, 1.60.1 build 70959, from the log):
   - Verified: `Enum.PlayerInteractionType.MailInfo` and `Auctioneer` (2026-11-20) with
